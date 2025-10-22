@@ -1,0 +1,89 @@
+.carousel-container {
+  position: relative;
+  transition: min-height 1s ease-in-out;
+}
+.carousel-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 10;
+  transition: opacity 0.2s ease;
+}
+.carousel-nav:hover {
+  opacity: 0.8;
+}
+.carousel-nav.left {
+  left: -50px;
+}
+.carousel-nav.right {
+  right: -50px;
+}
+.carousel-slide {
+  display: none !important;
+  opacity: 0;
+  transition: opacity 1s ease-in-out;
+}
+.carousel-slide.active {
+  display: flex !important;
+  opacity: 1;
+}
+.carousel-images-container {
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+  align-items: center;
+}
+
+.carousel-image-item {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.carousel-image-item img {
+  border: 3px solid var(--site-accent-color);
+  border-radius: 0.7rem;
+  box-shadow: 0 0 1rem rgba(0, 0, 0, 0.9);
+  height: 300px !important;
+  object-fit: contain;
+  object-position: center;
+}
+@media only screen and (max-width: 767px) {
+  .carousel-nav.left {
+    left: 0px;
+  }
+  .carousel-nav.right {
+    right: 0px;
+  }
+  .carousel-images-container {
+    gap: 1rem;
+  }
+  .carousel-image-item img {
+    height: 200px;
+  }
+}
+
+.hidden {
+  display: none;
+}
+
+/* Photo Modal Styling */
+#photo-modal.ui.modal {
+  max-width: 90vw;
+  max-height: 90vh;
+  margin: auto;
+}
+
+#photo-modal.ui.modal .content {
+  max-height: calc(90vh - 120px);
+  overflow: auto;
+}
+
+#photo-modal.ui.modal .image.content img {
+  max-width: 100%;
+  max-height: calc(90vh - 160px);
+  object-fit: contain;
+  margin: 0 auto;
+  display: block;
+}

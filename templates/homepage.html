@@ -1,0 +1,31 @@
+{% extends "site_page.html" %}{% load entry_tags %}
+
+{% block title %}jessicadesign.art{% endblock %}
+
+{% block body_class %} class="pushable"{% endblock %}
+
+{% block extrahead %}
+{% for entry in entries %}{{ entry.extra_head_html|default:""|safe }}{% endfor %}
+{% endblock %}
+
+{% block primary %}
+{% load carousel_tags %}
+{% carousel site_photoset %}
+{% endblock %}
+
+{% block secondary %}
+<h2 class="overband" style="margin-top: 2rem;"><i class="sun icon"></i> Recent Writing</h2>
+
+{% load blog_tags %}
+{% blog_mixed_list_with_dates items day_headers=1 %}
+{% endblock %}
+
+{% block secondary-disabled %}
+<div class="ui divider"></div>
+<h2 class="overband">Highlights</h2>
+<ul>
+{% for entry in entries %}
+  <li><a href="{{ entry.get_absolute_url }}">{{ entry }}</a> - {{ entry.created.date }}</li>
+{% endfor %}
+</ul>
+{% endblock %}

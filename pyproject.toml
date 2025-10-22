@@ -1,0 +1,33 @@
+[project]
+name = "jessicadesign-django"
+version = "0.1.0"
+description = "Portfolio site code for jessica.design"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "django>=5.2.7",
+    "arrow==1.3.0",
+    "beautifulsoup4==4.12.3",
+    "django-http-debug==0.2",
+    "cloudflare==3.1.1",
+    "dateutils==0.6.12",
+    "db-to-sqlite==1.5",
+    "dj-database-url==2.3.0",
+    "django-proxy==1.3.0",
+    "django-test-plus==2.2.4",
+    "factory-boy==3.3.1",
+    "gunicorn==23.0.0",
+    "html5lib==1.1",
+    "pytest==8.3.4",
+    "pytest-django==4.2.0",
+    "raven>=3",
+    "requests==2.32.3",
+    "SQLAlchemy>=1.3.0",
+    "whitenoise==6.8.2",
+    "Markdown==3.7",
+    "django-hosts==6.0",
+    "pyspellchecker==0.8.2",
+    "django-debug-toolbar>=6.0.0",
+    "django-pictures>=1.5.3",
+    "python-dotenv>=1.0.0",
+]

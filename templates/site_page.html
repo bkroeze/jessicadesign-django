@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block body_class %}class="pushable"{% endblock %}
+
+{% block body %}
+{% load blog_tags %}
+<!-- following menu -->
+<div class="ui large top fixed hidden menu transition">
+    <div class="ui container">
+        <a class="item" href="/">jessicadesign.art</a>
+        <a class="item" href="/about/">About</a>
+        <a class="item" href="/art/">Art</a>
+        <a class="item" href="/search/">Search</a>
+    </div>
+</div>
+<!-- sidebar menu -->
+<div class="ui vertical inverted sidebar menu">
+    <a class="item" href="/">jessicadesign.art</a>
+    <a class="item" href="/about/">About</a>
+    <a class="item" href="/art/">Art</a>
+    <a class="item" href="/search/">Search</a>
+    <a class="item" href="/atom/everything/" title="My Atom feed">
+        <i class="rss icon"></i> Atom Feed
+    </a>
+</div>
+<!-- main content -->
+<div class="pusher">
+    <div class="ui inverted vertical masthead center aligned segment" style="margin-bottom: 1rem;">
+        <div class="ui container">
+            <div class="ui large secondary inverted pointing menu">
+                <a class="toc item"><i class="sidebar icon"></i></a>
+                <a class="item" href="/">jessicadesign.art</a>
+                <a class="item" href="/about/">About</a>
+                <a class="item" href="/art/">Art</a>
+                <a class="item" href="/search/">Search</a>
+                <div class="right item">
+                    <form action="/search/" method="GET">
+                        <div class="ui inverted transparent icon input">
+                            <input type="search" placeholder="Search..." name="q" value="">
+                            <i class="search link icon"></i>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            {% if current_tags %}<p id="currenttags">Entries tagged: {% tag_list current_tags %}</p>{% endif %}
+            {% if photo_tags %}<p id="currenttags">Photos tagged: {% phototag_list photo_tags %}</p>{% endif %}
+        </div>
+    </div>
+    <div id="primary" class="ui container">
+        {% block primary %}{% endblock %}
+    </div>
+    <div id="secondary" class="ui container">
+        {% block secondary %}{% endblock %}
+    </div>
+    <div id="thirdsection" class="ui container"></div>
+
+    {% block footer %}
+    <div class="ui inverted vertical footer segment" style="margin-top: 1rem;">
+        <div class="ui container">
+            <div class="ui large secondary inverted pointing menu">
+                <a class="item">&copy; Jessica Kroeze 2025</a>
+                {% for year in years_with_content %}<a class="item" href="/{{ year|date:"Y" }}/">{{ year|date:"Y" }}</a>
+                {% endfor %}
+                <a class="right item" href="/atom/everything/" title="Atom Feed">
+                    <i class="rss icon"></i> Atom Feed
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endblock footer %}
+</div>
+
+<style>
+/* Mobile responsive menu styles */
+@media only screen and (max-width: 767px) {
+    .masthead .ui.menu .toc.item {
+        display: block !important;
+    }
+    .masthead .ui.menu > .item:not(.toc):not(:first-child),
+    .masthead .ui.menu > .right.item {
+        display: none !important;
+    }
+}
+
+@media only screen and (min-width: 768px) {
+    .masthead .ui.menu .toc.item {
+        display: none !important;
+    }
+}
+</style>
+
+<script>
+$(document).ready(function() {
+    // Create sidebar
+    $('.ui.sidebar')
+        .sidebar('attach events', '.toc.item');
+    
+    // Show fixed menu on scroll
+    $('.masthead')
+        .visibility({
+            once: false,
+            onBottomPassed: function() {
+                $('.fixed.menu').transition('fade in');
+            },
+            onBottomPassedReverse: function() {
+                $('.fixed.menu').transition('fade out');
+            }
+        });
+    
+    // Make search icon submit the form
+    $('.ui.icon.input .search.icon').on('click', function() {
+        $(this).closest('form').submit();
+    });
+});
+</script>
+{% endblock body %}
