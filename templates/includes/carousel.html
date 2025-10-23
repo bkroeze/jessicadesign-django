@@ -46,6 +46,56 @@
   padding-right: 0;
 }
 
+/* Photo Modal Styles */
+#photo-modal {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+#photo-modal .header {
+  display: none !important;
+}
+
+#photo-modal .content {
+  padding: 0 !important;
+  background: transparent !important;
+}
+
+#photo-modal .image.content {
+  position: relative;
+  padding: 0 !important;
+}
+
+#photo-modal .image.content img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Pill-shaped overlay for show name */
+.show-name-pill {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(128, 128, 128, 0.8);
+  color: white;
+  padding: 8px 20px;
+  border-radius: 25px;
+  text-decoration: none;
+  font-weight: 500;
+  transition: background-color 0.2s ease;
+  backdrop-filter: blur(5px);
+}
+
+.show-name-pill:hover {
+  background: rgba(128, 128, 128, 0.9);
+  color: white;
+  text-decoration: none;
+}
+
 .carousel-nav {
   position: absolute;
   top: 50%;
@@ -179,10 +229,21 @@ $(document).ready(function() {
   $('.image-wrapper.clickable').on('click', function() {
     const imageTitle = $(this).data('title');
     const imageSrc = $(this).find('img').attr('src');
+    const showName = $(this).data('show-name');
+    const showUrl = $(this).data('show-url');
+    const photoSlug = $(this).data('photo-slug');
     
     // Populate modal
-    $('#photo-modal .header').text(imageTitle || 'Photo');
     $('#photo-modal img').attr('src', imageSrc);
+    
+    // Update show name pill
+    const $showPill = $('#photo-modal .show-name-pill');
+    if (showName && showUrl) {
+      const fullUrl = showUrl + '?photo=' + photoSlug;
+      $showPill.attr('href', fullUrl).text(showName).show();
+    } else {
+      $showPill.hide();
+    }
     
     // Show modal
     $('#photo-modal').modal('show');
@@ -199,7 +260,12 @@ $(document).ready(function() {
   <div class="carousel-slides-wrapper">
     {% for photo in photoset.get_randomized_photos %}
       <div class="carousel-image-item" data-index="{{ forloop.counter0 }}">
-        <div class="image-wrapper clickable" data-title="{{ photo.title }}" style="cursor: pointer;">
+        <div class="image-wrapper clickable" 
+             data-title="{{ photo.title }}" 
+             data-show-name="{{ photo.show.name }}"
+             data-show-url="{{ photo.show.get_absolute_url }}"
+             data-photo-slug="{{ photo.slug }}"
+             style="cursor: pointer;">
           {% picture photo.image picture_id=photo.html_id img_alt="{{ photo.title }}" img_loading="lazy" picture_class="ui fluid image" %}
         </div>
       </div>
@@ -214,12 +280,10 @@ $(document).ready(function() {
 <!-- Photo Modal -->
 <div id="photo-modal" class="ui modal">
   <i class="close icon"></i>
-  <div class="header">
-    Photo Title
-  </div>
   <div class="image content">
     <div class="ui fluid image">
       <img src="" alt="Photo">
+      <a href="{{ photo.show.get_absolute_url }}" class="show-name-pill">{{ photo.show.title }}</a>
     </div>
   </div>
 </div>
