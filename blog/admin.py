@@ -8,6 +8,7 @@ from .models import (
     Tag,
     Comment,
     Series,
+    Page,
     PreviousTagName,
     Photo,
     PhotoTag,
@@ -58,6 +59,14 @@ class EntryAdmin(BaseAdmin):
     prepopulated_fields = {"slug": ("title",)}
     search_fields = ("title", "body")
     list_filter = ("created", "series")
+
+
+@admin.register(Page)
+class PageAdmin(admin.ModelAdmin):
+    list_display = ("title", "slug", "created", "is_draft")
+    list_filter = ("created", "is_draft")
+    search_fields = ("title", "slug")
+    prepopulated_fields = {"slug": ("title",)}
 
 
 @admin.register(Tag)

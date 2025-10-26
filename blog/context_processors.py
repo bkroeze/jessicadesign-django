@@ -1,11 +1,12 @@
-from blog.models import Entry, Show
-from django.conf import settings
+from blog.models import Entry, Show, Theatre
 from django.core.cache import cache
 
 
 def all(request):
     return {
         "years_with_content": years_with_content(),
+        "shows": Show.objects.filter(is_draft=False).order_by("-created")[:10],
+        "theatres": Theatre.objects.all().order_by("name"),
     }
 
 

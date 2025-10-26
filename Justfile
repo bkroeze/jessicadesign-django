@@ -10,3 +10,8 @@ test:
 check:
   uv run manage.py check
 
+makemigrations APP:
+  uv run manage.py makemigrations {{APP}}
+
+migrate APP:
+  uv run manage.py migrate {{APP}}

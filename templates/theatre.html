@@ -1,0 +1,69 @@
+{% extends "site_detail_page.html" %}
+{% load blog_tags %}
+
+{% block title %}{{ theatre.name }} - Jessica Kroeze{% endblock %}
+
+{% block extrahead %}
+<meta property="og:type" content="article" />
+<meta property="og:title" content="{{ theatre.name }} - Jessica Kroeze" />
+{% if theatre.location %}
+<meta property="og:description" content="{{ theatre.location }}" />
+{% endif %}
+<meta property="og:site_name" content="JessicaDesign.art" />
+{% endblock %}
+
+{% block primary %}
+<div class="ui segment">
+    <h1 class="ui header">{{ theatre.name }}</h1>
+    
+    {% if theatre.location %}
+    <div class="ui label">
+        <i class="map marker icon"></i>
+        {{ theatre.location }}
+    </div>
+    {% endif %}
+    
+    {% if theatre.website %}
+    <div class="ui label">
+        <i class="external icon"></i>
+        <a href="{{ theatre.website }}" target="_blank" rel="noopener">Website</a>
+    </div>
+    {% endif %}
+</div>
+
+{% if shows %}
+<div class="ui segment">
+    <h3 class="ui header">Shows at {{ theatre.name }}</h3>
+    <div class="ui items">
+        {% for show in shows %}
+        <div class="item">
+            <div class="content">
+                <a class="header" href="{{ show.get_absolute_url }}">{{ show.title }}</a>
+                <div class="meta">
+                    {% if show.start_date and show.end_date %}
+                    {{ show.start_date|date:"M j" }} - {{ show.end_date|date:"M j, Y" }}
+                    {% elif show.start_date %}
+                    {{ show.start_date|date:"F j, Y" }}
+                    {% elif show.end_date %}
+                    Until {{ show.end_date|date:"F j, Y" }}
+                    {% endif %}
+                </div>
+                {% if show.description %}
+                <div class="description">
+                    {{ show.description|truncatewords:30 }}
+                </div>
+                {% endif %}
+                {% if show.tags.exists %}
+                <div class="extra">
+                    {% for tag in show.tags.all %}
+                    <a class="ui mini label" href="{{ tag.get_absolute_url }}">{{ tag.tag }}</a>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}

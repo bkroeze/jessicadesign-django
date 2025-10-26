@@ -256,6 +256,9 @@ class Theatre(models.Model):
     def __str__(self):
         return self.name
 
+    def get_absolute_url(self):
+        return f"/theatres/{self.id}/"
+
 
 class PhotoTag(models.Model):
     slug = models.SlugField(unique=True)
@@ -378,6 +381,21 @@ class Review(models.Model):
     excerpt = models.TextField(blank=True, null=True)
     images = models.ManyToManyField(Photo, blank=True)
     is_draft = models.BooleanField(default=False)
+
+
+class Page(models.Model):
+    created = models.DateTimeField(default=timezone.now)
+    slug = models.SlugField(unique=True, null=True, blank=True)
+    title = models.CharField(max_length=255)
+    content = models.TextField()
+    is_draft = models.BooleanField(default=False)
+    is_markdown = models.BooleanField(default=False)
+
+    def __str__(self):
+        return self.title
+
+    def get_absolute_url(self):
+        return f"/pages/{self.slug}/"
 
 
 BAD_WORDS = (

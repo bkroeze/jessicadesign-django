@@ -9,16 +9,56 @@
     <div class="ui container">
         <a class="item" href="/">jessicadesign.art</a>
         <a class="item" href="/about/">About</a>
-        <a class="item" href="/art/">Art</a>
+        <a class="item" href="/pages/bio/">Bio</a>
         <a class="item" href="/search/">Search</a>
+        {% if shows %}
+        <div class="ui dropdown item">
+            Shows <i class="dropdown icon"></i>
+            <div class="menu">
+                {% for show in shows %}
+                <a class="item" href="{{ show.get_absolute_url }}">{{ show.title }}</a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        {% if theatres %}
+        <div class="ui dropdown item">
+            Theatres <i class="dropdown icon"></i>
+            <div class="menu">
+                {% for theatre in theatres %}
+                <a class="item" href="{{ theatre.get_absolute_url }}">{{ theatre.name }}</a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
     </div>
 </div>
 <!-- sidebar menu -->
 <div class="ui vertical inverted sidebar menu">
     <a class="item" href="/">jessicadesign.art</a>
     <a class="item" href="/about/">About</a>
-    <a class="item" href="/art/">Art</a>
+    <a class="item" href="/pages/bio/">Bio</a>
     <a class="item" href="/search/">Search</a>
+    {% if shows %}
+    <div class="ui dropdown item">
+        Shows <i class="dropdown icon"></i>
+        <div class="menu">
+            {% for show in shows %}
+            <a class="item" href="{{ show.get_absolute_url }}">{{ show.title }}</a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    {% if theatres %}
+    <div class="ui dropdown item">
+        Theatres <i class="dropdown icon"></i>
+        <div class="menu">
+            {% for theatre in theatres %}
+            <a class="item" href="{{ theatre.get_absolute_url }}">{{ theatre.name }}</a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
     <a class="item" href="/atom/everything/" title="My Atom feed">
         <i class="rss icon"></i> Atom Feed
     </a>
@@ -31,8 +71,28 @@
                 <a class="toc item"><i class="sidebar icon"></i></a>
                 <a class="item" href="/">jessicadesign.art</a>
                 <a class="item" href="/about/">About</a>
-                <a class="item" href="/art/">Art</a>
+                <a class="item" href="/pages/bio/">Bio</a>
                 <a class="item" href="/search/">Search</a>
+                {% if shows %}
+                <div class="ui dropdown item">
+                    Shows <i class="dropdown icon"></i>
+                    <div class="menu">
+                        {% for show in shows %}
+                        <a class="item" href="{{ show.get_absolute_url }}">{{ show.title }}</a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+                {% if theatres %}
+                <div class="ui dropdown item">
+                    Theatres <i class="dropdown icon"></i>
+                    <div class="menu">
+                        {% for theatre in theatres %}
+                        <a class="item" href="{{ theatre.get_absolute_url }}">{{ theatre.name }}</a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
                 <div class="right item">
                     <form action="/search/" method="GET">
                         <div class="ui inverted transparent icon input">
@@ -94,6 +154,9 @@ $(document).ready(function() {
     // Create sidebar
     $('.ui.sidebar')
         .sidebar('attach events', '.toc.item');
+    
+    // Initialize dropdowns
+    $('.ui.dropdown').dropdown();
     
     // Show fixed menu on scroll
     $('.masthead')

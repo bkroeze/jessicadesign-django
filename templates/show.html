@@ -1,0 +1,100 @@
+{% extends "site_detail_page.html" %}
+{% load blog_tags %}
+
+{% block title %}{{ show.title }} - Jessica Kroeze{% endblock %}
+
+{% block extrahead %}
+<meta property="og:type" content="article" />
+<meta property="og:title" content="{{ show.title }} - Jessica Kroeze" />
+{% if show.description %}
+<meta property="og:description" content="{{ show.description|truncatewords:30 }}" />
+{% endif %}
+<meta property="og:site_name" content="JessicaDesign.art" />
+{% endblock %}
+
+{% block primary %}
+<div class="ui segment">
+    <h1 class="ui header">{{ show.title }}</h1>
+    
+    {% if show.theatre %}
+    <div class="ui label">
+        <i class="building icon"></i>
+        <a href="{{ show.theatre.get_absolute_url }}">{{ show.theatre.name }}</a>
+        {% if show.theatre.location %}
+        <div class="detail">{{ show.theatre.location }}</div>
+        {% endif %}
+    </div>
+    {% endif %}
+    
+    {% if show.start_date or show.end_date %}
+    <div class="ui label">
+        <i class="calendar icon"></i>
+        {% if show.start_date and show.end_date %}
+        {{ show.start_date|date:"M j" }} - {{ show.end_date|date:"M j, Y" }}
+        {% elif show.start_date %}
+        {{ show.start_date|date:"F j, Y" }}
+        {% elif show.end_date %}
+        Until {{ show.end_date|date:"F j, Y" }}
+        {% endif %}
+    </div>
+    {% endif %}
+    
+    {% if show.tags.exists %}
+    <div class="ui labels">
+        {% for tag in show.tags.all %}
+        <a class="ui label" href="{{ tag.get_absolute_url }}">{{ tag.tag }}</a>
+        {% endfor %}
+    </div>
+    {% endif %}
+    
+    {% if show.description %}
+    <div class="ui divider"></div>
+    <div class="description">
+        {{ show.description|linebreaks }}
+    </div>
+    {% endif %}
+    
+    {% if show.images.exists %}
+    <div class="ui divider"></div>
+    <h3 class="ui header">Images</h3>
+    <div class="ui small images">
+        {% for image in show.images.all %}
+        <a href="{{ image.get_absolute_url }}" class="ui image">
+            <img src="{{ image.image.url_s }}" alt="{{ image.title|default:'Show image' }}">
+        </a>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+
+{% if reviews %}
+<div class="ui segment">
+    <h3 class="ui header">Reviews</h3>
+    <div class="ui items">
+        {% for review in reviews %}
+        <div class="item">
+            <div class="content">
+                {% if review.title %}
+                <a class="header" href="{{ review.get_absolute_url }}">{{ review.title }}</a>
+                {% endif %}
+                <div class="meta">
+                    by {{ review.author }}
+                    {% if review.author_url %}
+                    <a href="{{ review.author_url }}" target="_blank" rel="noopener">(website)</a>
+                    {% endif %}
+                    {% if review.date %}
+                    on {{ review.date|date:"F j, Y" }}
+                    {% endif %}
+                </div>
+                {% if review.excerpt %}
+                <div class="description">
+                    {{ review.excerpt|truncatewords:50 }}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}

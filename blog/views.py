@@ -27,6 +27,7 @@ import requests
 
 from .models import (
     Entry,
+    Page,
     Photo,
     PhotoTag,
     Photoset,
@@ -35,6 +36,7 @@ from .models import (
     Tag,
     Show,
     Review,
+    Theatre,
 )
 
 log = logging.getLogger(__name__)
@@ -266,6 +268,16 @@ def entry_updates_json(request, entry_id):
         }
     )
     response["Cache-Control"] = "s-maxage=10"
+    return response
+
+
+def page_detail(request, slug):
+    page = get_object_or_404(Page, slug=slug)
+    response = render(request, "page.html", {"page": page})
+    if page.is_draft:
+        set_no_cache(response)
+    else:
+        response["Cache-Control"] = "s-maxage=200"
     return response
 
 
@@ -926,3 +938,37 @@ def _make_message(
 ) -> str:
     """Message string that must exactly match the Worker implementation."""
     return f"{target_url}|{version}|{width}|{height}|{js}|{css}"
+
+
+def show_detail(request, slug):
+    """Display a single show with its details."""
+    show = get_object_or_404(Show, slug=slug, is_draft=False)
+    reviews = show.get_reviews().filter(is_draft=False)
+
+    response = render(
+        request,
+        "show.html",
+        {
+            "show": show,
+            "reviews": reviews,
+        },
+    )
+    response["Cache-Control"] = "s-maxage=200"
+    return response
+
+
+def theatre_detail(request, theatre_id):
+    """Display a single theatre with its shows."""
+    theatre = get_object_or_404(Theatre, pk=theatre_id)
+    shows = Show.objects.filter(theatre=theatre, is_draft=False).order_by("-start_date")
+
+    response = render(
+        request,
+        "theatre.html",
+        {
+            "theatre": theatre,
+            "shows": shows,
+        },
+    )
+    response["Cache-Control"] = "s-maxage=200"
+    return response
