@@ -5,7 +5,7 @@ from django.core.cache import cache
 def all(request):
     return {
         "years_with_content": years_with_content(),
-        "shows": Show.objects.filter(is_draft=False).order_by("-created")[:10],
+        "shows": Show.objects.filter(is_draft=False).order_by("-start_date"),
         "theatres": Theatre.objects.all().order_by("name"),
     }
 

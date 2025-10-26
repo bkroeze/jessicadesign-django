@@ -33,19 +33,23 @@
 
 {% if shows %}
 <div class="ui segment">
-    <h3 class="ui header">Shows at {{ theatre.name }}</h3>
+    <h3 class="ui header">Shows Costumed by Jessica Kroeze at {{ theatre.name }}</h3>
     <div class="ui items">
         {% for show in shows %}
         <div class="item">
             <div class="content">
                 <a class="header" href="{{ show.get_absolute_url }}">{{ show.title }}</a>
                 <div class="meta">
-                    {% if show.start_date and show.end_date %}
-                    {{ show.start_date|date:"M j" }} - {{ show.end_date|date:"M j, Y" }}
+                    {% if show.start_date > today or show.end_date > today %}
+                        {% if show.start_date and show.end_date %}
+                        {{ show.start_date|date:"M Y j" }} - {{ show.end_date|date:"M Y j" }}
+                        {% elif show.start_date %}
+                        {{ show.start_date|date:"M Y j" }}
+                        {% elif show.end_date %}
+                        Until {{ show.end_date|date:"M Y j" }}
+                        {% endif %}
                     {% elif show.start_date %}
-                    {{ show.start_date|date:"F j, Y" }}
-                    {% elif show.end_date %}
-                    Until {{ show.end_date|date:"F j, Y" }}
+                        {{ show.start_date|date:"M Y" }}
                     {% endif %}
                 </div>
                 {% if show.description %}

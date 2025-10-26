@@ -253,6 +253,9 @@ class Theatre(models.Model):
     location = models.CharField(max_length=255)
     website = models.URLField(max_length=255, blank=True, null=True)
 
+    def shows(self):
+        return Show.objects.filter(theatre=self, is_draft=False).order_by("-start_date")
+
     def __str__(self):
         return self.name
 
@@ -290,6 +293,11 @@ class Photo(models.Model):
     description = models.TextField(blank=True, null=True)
     external_title = models.CharField(max_length=255, blank=True, null=True)
     is_draft = models.BooleanField(default=False)
+
+    def shows(self):
+        return Show.objects.filter(images__in=[self], is_draft=False).order_by(
+            "-start_date"
+        )
 
     def save(self, *args, **kwargs):
         if not self.slug and self.title:
@@ -359,6 +367,11 @@ class Show(models.Model):
     tags = models.ManyToManyField(Tag, blank=True)
     images = models.ManyToManyField(Photo, blank=True)
     is_draft = models.BooleanField(default=False)
+
+    def photos(self):
+        return Photo.objects.filter(shows__in=[self], is_draft=False).order_by(
+            "-created"
+        )
 
     def __str__(self):
         return self.title

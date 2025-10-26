@@ -1,6 +1,6 @@
 {% extends "site_detail_page.html" %}
 {% load blog_tags %}
-
+{% load carousel_tags %}
 {% block title %}{{ show.title }} - Jessica Kroeze{% endblock %}
 
 {% block extrahead %}
@@ -57,13 +57,7 @@
     {% if show.images.exists %}
     <div class="ui divider"></div>
     <h3 class="ui header">Images</h3>
-    <div class="ui small images">
-        {% for image in show.images.all %}
-        <a href="{{ image.get_absolute_url }}" class="ui image">
-            <img src="{{ image.image.url_s }}" alt="{{ image.title|default:'Show image' }}">
-        </a>
-        {% endfor %}
-    </div>
+    {% show_carousel show %}
     {% endif %}
 </div>
 
