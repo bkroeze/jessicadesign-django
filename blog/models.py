@@ -299,6 +299,15 @@ class Photo(models.Model):
             "-start_date"
         )
 
+    def first_show(self):
+        """Get the first show (oldest by start_date or created) that uses this photo."""
+        # Order by start_date first (NULLs come last), then by created for shows without start_date
+        shows = (
+            Show.objects.filter(images__in=[self], is_draft=False)
+            .order_by("start_date", "created")
+        )
+        return shows.first()
+
     def save(self, *args, **kwargs):
         if not self.slug and self.title:
             # Generate slug from title

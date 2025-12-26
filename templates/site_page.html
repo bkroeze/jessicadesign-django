@@ -12,11 +12,18 @@
         <a class="item" href="/pages/bio/">Bio</a>
         <a class="item" href="/search/">Search</a>
         {% if shows %}
-        <div class="ui dropdown item">
+        <div class="ui dropdown item shows-dropdown">
             Shows <i class="dropdown icon"></i>
             <div class="menu">
+                <div class="item show-sort-toggle-item">
+                    <div class="ui toggle checkbox">
+                        <input type="checkbox" checked class="show-sort-toggle">
+                        <label>by date</label>
+                    </div>
+                </div>
+                <div class="divider"></div>
                 {% for show in shows %}
-                <a class="item" href="{{ show.get_absolute_url }}">{{ show.title }}</a>
+                <a class="item show-item" href="{{ show.get_absolute_url }}" data-title="{{ show.title }}" data-date="{{ show.start_date|date:'Y-m-d' }}">{{ show.title }}</a>
                 {% endfor %}
             </div>
         </div>
@@ -40,11 +47,18 @@
     <a class="item" href="/pages/bio/">Bio</a>
     <a class="item" href="/search/">Search</a>
     {% if shows %}
-    <div class="ui dropdown item">
+    <div class="ui dropdown item shows-dropdown">
         Shows <i class="dropdown icon"></i>
         <div class="menu">
+            <div class="item" style="pointer-events: none;">
+                <div class="ui toggle checkbox">
+                    <input type="checkbox" checked class="show-sort-toggle">
+                    <label>by date</label>
+                </div>
+            </div>
+            <div class="divider"></div>
             {% for show in shows %}
-            <a class="item" href="{{ show.get_absolute_url }}">{{ show.title }}</a>
+            <a class="item show-item" href="{{ show.get_absolute_url }}" data-title="{{ show.title }}" data-date="{{ show.start_date|date:'Y-m-d' }}">{{ show.title }}</a>
             {% endfor %}
         </div>
     </div>
@@ -74,11 +88,18 @@
                 <a class="item" href="/pages/bio/">Bio</a>
                 <a class="item" href="/search/">Search</a>
                 {% if shows %}
-                <div class="ui dropdown item">
+                <div class="ui dropdown item shows-dropdown">
                     Shows <i class="dropdown icon"></i>
                     <div class="menu">
+                        <div class="item" style="pointer-events: none;">
+                            <div class="ui toggle checkbox">
+                                <input type="checkbox" checked class="show-sort-toggle">
+                                <label>by date</label>
+                            </div>
+                        </div>
+                        <div class="divider"></div>
                         {% for show in shows %}
-                        <a class="item" href="{{ show.get_absolute_url }}">{{ show.title }}</a>
+                        <a class="item show-item" href="{{ show.get_absolute_url }}" data-title="{{ show.title }}" data-date="{{ show.start_date|date:'Y-m-d' }}">{{ show.title }}</a>
                         {% endfor %}
                     </div>
                 </div>
@@ -164,6 +185,68 @@ $(document).ready(function() {
     
     // Initialize dropdowns
     $('.ui.dropdown').dropdown();
+    
+    // Initialize checkboxes (including toggles)
+    $('.ui.checkbox').checkbox();
+    
+    // Function to sort shows in a dropdown
+    function sortShowsDropdown(dropdownMenu, sortByDate) {
+        var items = dropdownMenu.find('.show-item').toArray();
+        var divider = dropdownMenu.find('.divider').first();
+        var toggleItem = dropdownMenu.find('.item').first(); // The toggle item
+        
+        // Sort items
+        items.sort(function(a, b) {
+            var $a = $(a);
+            var $b = $(b);
+            
+            if (sortByDate) {
+                // Sort by date (descending, most recent first)
+                // Items without dates go to the end
+                var dateA = $a.data('date') || '';
+                var dateB = $b.data('date') || '';
+                if (!dateA && !dateB) return 0;
+                if (!dateA) return 1;  // A goes after B
+                if (!dateB) return -1; // B goes after A
+                return dateB.localeCompare(dateA);
+            } else {
+                // Sort by title (ascending, case-insensitive)
+                var titleA = ($a.data('title') || $a.text().trim()).toLowerCase();
+                var titleB = ($b.data('title') || $b.text().trim()).toLowerCase();
+                return titleA.localeCompare(titleB);
+            }
+        });
+        
+        // Remove all items and divider, then reinsert in correct order
+        items.forEach(function(item) {
+            $(item).detach();
+        });
+        divider.detach();
+        
+        // Reinsert in sorted order
+        toggleItem.after(divider);
+        items.forEach(function(item) {
+            divider.after(item);
+        });
+    }
+    
+    // Handle toggle change - sync all toggles and sort all dropdowns
+    $('.show-sort-toggle').on('change', function(e) {
+        var isChecked = $(this).is(':checked');
+        
+        // Sync all toggles to the same state
+        $('.show-sort-toggle').prop('checked', isChecked);
+        
+        // Sort all shows dropdowns
+        $('.shows-dropdown .menu').each(function() {
+            sortShowsDropdown($(this), isChecked);
+        });
+    });
+    
+    // Prevent dropdown from closing when clicking on the toggle item
+    $('.show-sort-toggle-item').on('click', function(e) {
+        e.stopPropagation();
+    });
     
     // Show fixed menu on scroll
     $('.masthead')

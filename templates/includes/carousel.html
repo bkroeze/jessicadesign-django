@@ -259,16 +259,20 @@ $(document).ready(function() {
   
   <div class="carousel-slides-wrapper">
     {% for photo in photoset.get_randomized_photos %}
+      {% with first_show=photo.first_show %}
       <div class="carousel-image-item" data-index="{{ forloop.counter0 }}">
         <div class="image-wrapper clickable" 
              data-title="{{ photo.title }}" 
-             data-show-name="{{ photo.show.name }}"
-             data-show-url="{{ photo.show.get_absolute_url }}"
+             {% if first_show %}
+             data-show-name="{{ first_show.title }}"
+             data-show-url="{{ first_show.get_absolute_url }}"
+             {% endif %}
              data-photo-slug="{{ photo.slug }}"
              style="cursor: pointer;">
           {% picture photo.image picture_id=photo.html_id img_alt="{{ photo.title }}" img_loading="lazy" picture_class="ui fluid image" %}
         </div>
       </div>
+      {% endwith %}
     {% endfor %}
   </div>
   
@@ -283,7 +287,7 @@ $(document).ready(function() {
   <div class="image content">
     <div class="ui fluid image">
       <img src="" alt="Photo">
-      <a href="{{ photo.show.get_absolute_url }}" class="show-name-pill">{{ photo.show.title }}</a>
+      <a href="" class="show-name-pill" style="display: none;"></a>
     </div>
   </div>
 </div>
