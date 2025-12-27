@@ -1,5 +1,5 @@
-import re
 from collections import Counter
+import re
 from xml.etree import ElementTree
 
 import arrow

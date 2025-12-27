@@ -1,4 +1,5 @@
-from urllib.parse import urlparse, parse_qsl, urlencode, urlunparse
+from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
+
 from django.shortcuts import redirect
 
 

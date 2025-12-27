@@ -1,20 +1,22 @@
-from django.contrib import admin
-from django.db.models.functions import Length
-from django.db.models import F
-from django import forms
 from xml.etree import ElementTree
+
+from django import forms
+from django.contrib import admin
+from django.db.models import F
+from django.db.models.functions import Length
+
 from .models import (
-    Entry,
-    Tag,
     Comment,
-    Series,
+    Entry,
     Page,
-    PreviousTagName,
     Photo,
     PhotoTag,
     Photoset,
-    Show,
+    PreviousTagName,
     Review,
+    Series,
+    Show,
+    Tag,
     Theatre,
 )
 

@@ -1,15 +1,17 @@
-import time
+import calendar
+import datetime
 import json
 import re
-import calendar
-from django.db import models, connection
-from django.db.models.functions import TruncYear, TruncMonth
-from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
-from django.http import HttpResponse, Http404
+import time
+
+from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
+from django.db import models
+from django.db.models.functions import TruncMonth, TruncYear
+from django.http import Http404, HttpResponse
 from django.shortcuts import render
-from blog.models import Entry, Show, PhotoTag, Photoset, Tag, load_mixed_objects
 from spellchecker import SpellChecker
-import datetime
+
+from blog.models import Entry, PhotoTag, Photoset, Show, Tag, load_mixed_objects
 
 
 _spell = None

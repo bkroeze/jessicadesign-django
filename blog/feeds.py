@@ -1,7 +1,7 @@
 from django.contrib.syndication.views import Feed
-from django.utils.dateformat import format as date_format
-from django.utils.feedgenerator import Atom1Feed
 from django.http import HttpResponse
+from django.utils.feedgenerator import Atom1Feed
+
 from blog.models import Entry, Show
 
 

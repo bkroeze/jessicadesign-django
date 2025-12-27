@@ -29,4 +29,5 @@ dependencies = [
     "django-debug-toolbar>=6.0.0",
     "django-pictures>=1.5.3",
     "python-dotenv>=1.0.0",
+    "arrow>=1.4.0",
 ]

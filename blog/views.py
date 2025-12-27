@@ -3,6 +3,7 @@ from collections import Counter
 import datetime
 import hashlib
 import hmac
+import logging
 import os
 import random
 from urllib.parse import urlencode
@@ -21,7 +22,6 @@ from django.test import Client
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
-import logging
 import pytz
 import requests
 
@@ -32,10 +32,10 @@ from .models import (
     PhotoTag,
     Photoset,
     PreviousTagName,
-    Series,
-    Tag,
-    Show,
     Review,
+    Series,
+    Show,
+    Tag,
     Theatre,
 )
 

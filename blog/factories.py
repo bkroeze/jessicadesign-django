@@ -1,7 +1,8 @@
+from datetime import timezone
+
 import factory
 import factory.django
 import factory.fuzzy
-from datetime import timezone
 
 
 class BaseFactory(factory.django.DjangoModelFactory):

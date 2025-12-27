@@ -1,18 +1,20 @@
-from .models import Tag
+import json
+
 from django.db.models import (
     Case,
-    When,
-    Value,
-    IntegerField,
+    Count,
     F,
+    IntegerField,
+    OuterRef,
     Q,
     Subquery,
-    OuterRef,
-    Count,
+    Value,
+    When,
 )
 from django.db.models.functions import Length
-from django.http import JsonResponse, HttpResponse
-import json
+from django.http import HttpResponse, JsonResponse
+
+from .models import Tag
 
 
 def tags_autocomplete(request):
