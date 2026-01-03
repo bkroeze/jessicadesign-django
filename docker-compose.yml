@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    container_name: jessicadesign-django
+    ports:
+      - "8076:8000"
+    environment:
+      - DJANGO_DEBUG=False
+      - STAGING=True
+      - DJANGO_SECRET=${DJANGO_SECRET:-default-secret-change-in-production}
+      - CSRF_TRUSTED_ORIGINS=${CSRF_TRUSTED_ORIGINS:-http://jd.barnlab.dev,https://jd.barnlab.dev}
+      - SESSION_COOKIE_DOMAIN=${SESSION_COOKIE_DOMAIN:-jd.barnlab.dev}
+      - SESSION_COOKIE_SECURE=${SESSION_COOKIE_SECURE:-True}
+      - DATABASE_URL=${DATABASE_URL:-}
+    volumes:
+      # These paths are relative to the compose file location
+      # For Dockge, this resolves to /opt/stacks/jessicadesign-django/...
+      - ./staticfiles:/app/staticfiles
+      - ./jessicadesign.db:/app/jessicadesign.db
+      # Note: MEDIA_ROOT in settings.py is BASE_DIR, so media files are stored in project root
+      # If you need persistent media storage, consider updating MEDIA_ROOT to a subdirectory
+      # and mounting it separately: ./media:/app/media
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - jessicadesign-network
+
+networks:
+  jessicadesign-network:
+    driver: bridge

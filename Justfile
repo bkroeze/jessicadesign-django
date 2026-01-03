@@ -15,3 +15,30 @@ makemigrations APP:
 
 migrate APP:
   uv run manage.py migrate {{APP}}
+
+# Deployment commands
+deploy BRANCH="":
+  ./scripts/deploy.sh {{BRANCH}}
+
+setup:
+  ./scripts/setup.sh
+
+# Docker development commands
+docker-build:
+  docker compose build
+
+docker-up:
+  docker compose up -d
+
+docker-down:
+  docker compose down
+
+docker-logs:
+  docker compose logs -f
+
+# Production helpers
+docker-shell:
+  docker compose exec web bash
+
+docker-manage CMD:
+  docker compose exec web uv run python manage.py {{CMD}}

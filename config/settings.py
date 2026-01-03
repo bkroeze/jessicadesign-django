@@ -143,14 +143,15 @@ DEFAULT_AUTO_FIELD = "django.db.models.AutoField"
 
 if "DATABASE_URL" in os.environ:
     # Parse database configuration from $DATABASE_URL
-    DATABASES["default"] = dj_database_url.config()
-    DATABASES["dashboard"] = dj_database_url.config()
+    db_config = dj_database_url.config()
+    DATABASES["default"] = db_config  # type: ignore
+    DATABASES["dashboard"] = db_config.copy()  # type: ignore
     # DATABASES["dashboard"]["OPTIONS"] = {
     #     "options": "-c default_transaction_read_only=on -c statement_timeout=3000"
     # }
 
 if "DISABLE_AUTOCOMMIT" in os.environ:
-    DATABASES["default"]["AUTOCOMMIT"] = False
+    DATABASES["default"]["AUTOCOMMIT"] = "False"  # type: ignore
 
 # Honor the 'X-Forwarded-Proto' header for request.is_secure()
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
@@ -174,6 +175,25 @@ MEDIA_URL = "/"
 # Simplified static file serving.
 # https://warehouse.python.org/project/whitenoise/
 STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
+
+# Production-specific security settings
+if not DEBUG:
+    SECURE_BROWSER_XSS_FILTER = True
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_HSTS_SECONDS = 31536000
+    SECURE_REDIRECT_EXEMPT = []
+    SECURE_SSL_REDIRECT = False
+    SESSION_COOKIE_SECURE = bool(os.environ.get("SESSION_COOKIE_SECURE", False))
+    CSRF_COOKIE_SECURE = bool(os.environ.get("CSRF_COOKIE_SECURE", False))
+    X_FRAME_OPTIONS = "DENY"
+    
+    production_hosts = ["jd.barnlab.dev", "mountain.local", "localhost", "127.0.0.1"]
+    if os.environ.get("ALLOWED_HOSTS"):
+        production_hosts.extend(os.environ["ALLOWED_HOSTS"].split(","))
+    ALLOWED_HOSTS = production_hosts
+else:
+    ALLOWED_HOSTS = ["*"]
 
 
 # urls.W002
