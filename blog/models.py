@@ -252,15 +252,31 @@ class Theatre(models.Model):
     name = models.CharField(max_length=255)
     location = models.CharField(max_length=255)
     website = models.URLField(max_length=255, blank=True, null=True)
+    slug = models.SlugField(max_length=255, unique=True)
 
     def shows(self):
         return Show.objects.filter(theatre=self, is_draft=False).order_by("-start_date")
+
+    def save(self, *args, **kwargs):
+        if not self.slug and self.name:
+            # Generate slug from name
+            base_slug = slugify(self.name)
+            slug = base_slug
+            counter = 1
+
+            # Ensure uniqueness
+            while Theatre.objects.filter(slug=slug).exclude(pk=self.pk).exists():
+                slug = f"{base_slug}-{counter}"
+                counter += 1
+
+            self.slug = slug
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return self.name
 
     def get_absolute_url(self):
-        return f"/theatres/{self.id}/"
+        return f"/theatres/{self.slug}/"
 
 
 class PhotoTag(models.Model):

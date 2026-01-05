@@ -957,9 +957,9 @@ def show_detail(request, slug):
     return response
 
 
-def theatre_detail(request, theatre_id):
+def theatre_detail(request, theatre_slug):
     """Display a single theatre with its shows."""
-    theatre = get_object_or_404(Theatre, pk=theatre_id)
+    theatre = get_object_or_404(Theatre, slug=theatre_slug)
     shows = Show.objects.filter(theatre=theatre, is_draft=False).order_by("-start_date")
 
     response = render(

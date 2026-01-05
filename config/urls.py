@@ -153,7 +153,7 @@ urlpatterns = [
     re_path(r"^photo-tags/(.*?)/$", blog_views.photo_tag_detail),
     re_path(r"^photos/(.*?)/$", blog_views.photo_detail),
     re_path(r"^shows/(.*?)/$", blog_views.show_detail),
-    re_path(r"^theatres/(\d+)/$", blog_views.theatre_detail),
+    re_path(r"^theatres/([\-\w]+)/$", blog_views.theatre_detail),
     re_path(r"^atom/entries/$", count_subscribers(feeds.Entries().__call__)),
     re_path(r"^atom/shows/$", count_subscribers(feeds.Shows().__call__)),
     re_path(r"^atom/everything/$", count_subscribers(feeds.Everything().__call__)),
