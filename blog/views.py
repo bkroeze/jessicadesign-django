@@ -319,19 +319,15 @@ def archive_year(request, year):
         show_count = Show.objects.filter(
             created__year=year, created__month=month, is_draft=False
         ).count()
-        photo_tag_count = PhotoTag.objects.filter(
-            created__year=year, created__month=month, is_draft=False
-        ).count()
         photo_count = Photo.objects.filter(
             created__year=year, created__month=month
         ).count()
-        month_count = entry_count + show_count + photo_tag_count + photo_count
+        month_count = entry_count + show_count + photo_count
         if month_count:
             counts = [
                 ("entry", entry_count),
                 ("show", show_count),
                 ("photo", photo_count),
-                ("photo_tag", photo_tag_count),
             ]
             counts_not_0 = [p for p in counts if p[1]]
             months.append(
@@ -346,9 +342,7 @@ def archive_year(request, year):
                     ),
                 }
             )
-            max_count = max(
-                max_count, entry_count, show_count, photo_tag_count, photo_count
-            )
+            max_count = max(max_count, entry_count, show_count, photo_count)
     return render(
         request,
         "archive_year.html",
@@ -488,15 +482,8 @@ def top_tags(request):
             show_count=models.Count(
                 "show", filter=models.Q(show__is_draft=False), distinct=True
             ),
-            photo_tag_count=models.Count(
-                "photo_tag", filter=models.Q(photo_tag__is_draft=False), distinct=True
-            ),
         )
-        .annotate(
-            total=models.F("entry_count")
-            + models.F("show_count")
-            + models.F("photo_tag_count")
-        )
+        .annotate(total=models.F("entry_count") + models.F("show_count"))
         .order_by("-total")[:10]
     )
     tags_info = [
@@ -549,8 +536,6 @@ def archive_tag(request, tags, atom=False):
     for model, content_type in (
         (Entry, "entry"),
         (Show, "show"),
-        (PhotoTag, "photo_tag"),
-        (Photoset, "photoset"),
     ):
         cursor.execute(
             INTERSECTION_SQL

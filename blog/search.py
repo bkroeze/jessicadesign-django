@@ -119,8 +119,6 @@ def search(request, q=None, return_context=False):
     for klass, type_name in (
         (Entry, "entry"),
         (Show, "show"),
-        (PhotoTag, "photo_tag"),
-        (Photoset, "photoset"),
     ):
         if selected_type and selected_type != type_name:
             continue

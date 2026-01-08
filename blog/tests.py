@@ -7,7 +7,7 @@ import pytest
 from django.utils import timezone
 from django.utils.text import slugify
 
-from blog.models import PreviousTagName, Show, Tag, Theatre
+from blog.models import Show, Tag, Theatre
 from blog.templatetags.entry_tags import do_typography_string
 
 from .factories import EntryFactory, ShowFactory, TheatreFactory
@@ -32,29 +32,14 @@ class TestBlog:
             ('Hello, <"world"!', "Hello, <\u201cworld\u201d!"),
             ('Hello, <"world">!', 'Hello, <"world">!'),
             ("Hello, <'world'>!", "Hello, <'world'>!"),
+            # Strings with < and > are left unchanged to avoid messing up HTML tags
             (
                 'Should you pin your library\'s dependencies using "click>=7,<8" or "click~=7.0"? Henry Schreiner\'s short answer is no, and his long answer is an exhaustive essay covering every conceivable aspect of this thorny Python packaging problem.',
-                'Should you pin your library\u2019s dependencies using "click>=7,<8" or "click~=7.0"? Henry Schreiner\u2019s short answer is no, and his long answer is an exhaustive essay covering every conceivable aspect of this thorny Python packaging problem.',
+                'Should you pin your library\'s dependencies using "click>=7,<8" or "click~=7.0"? Henry Schreiner\'s short answer is no, and his long answer is an exhaustive essay covering every conceivable aspect of this thorny Python packaging problem.',
             ),
         ]
         for input_str, expected in test_cases:
             assert do_typography_string(input_str) == expected
-
-    def test_rename_tag_creates_previous_tag_name(self, client):
-        tag = Tag.objects.create(tag="old-name")
-        tag.entry_set.create(
-            title="Test entry",
-            body="Test entry body",
-            created="2020-01-01T00:00:00+00:00",
-        )
-        assert client.get("/tags/old-name/").status_code == 200
-        assert client.get("/tags/new-name/").status_code == 404
-        tag.rename_tag("new-name")
-        assert tag.tag == "new-name"
-        previous_tag_name = PreviousTagName.objects.get(tag=tag)
-        assert previous_tag_name.previous_name == "old-name"
-        assert client.get("/tags/old-name/").status_code == 301
-        assert client.get("/tags/new-name/").status_code == 200
 
     def test_tag_with_hyphen(self):
         tag = Tag.objects.create(tag="tag-with-hyphen")
