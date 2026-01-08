@@ -1,5 +1,5 @@
 default: 
-  uv run manage.py runserver 8001
+  uv run manage.py runserver 0.0.0.0:8002
 
 static: 
   uv run manage.py collectstatic

@@ -50,7 +50,7 @@
     <div class="ui dropdown item shows-dropdown">
         Shows <i class="dropdown icon"></i>
         <div class="menu">
-            <div class="item" style="pointer-events: none;">
+            <div class="item">
                 <div class="ui toggle checkbox">
                     <input type="checkbox" checked class="show-sort-toggle">
                     <label>by date</label>
@@ -91,7 +91,7 @@
                 <div class="ui dropdown item shows-dropdown">
                     Shows <i class="dropdown icon"></i>
                     <div class="menu">
-                        <div class="item" style="pointer-events: none;">
+                        <div class="item">
                             <div class="ui toggle checkbox">
                                 <input type="checkbox" checked class="show-sort-toggle">
                                 <label>by date</label>
@@ -228,15 +228,23 @@ $(document).ready(function() {
         items.forEach(function(item) {
             divider.after(item);
         });
+
+        setTimeout(function() {
+            if ($('.shows-dropdown').hasClass('reopened')) {
+                console.log("already visible");
+            } else {
+                $('.shows-dropdown').addClass('reopened');
+                $('.shows-dropdown').dropdown('show');
+                console.log('reopening');
+            }
+        }, 100);
     }
     
     // Handle toggle change - sync all toggles and sort all dropdowns
     $('.show-sort-toggle').on('change', function(e) {
         var isChecked = $(this).is(':checked');
-        
-        // Sync all toggles to the same state
-        $('.show-sort-toggle').prop('checked', isChecked);
-        
+
+        $('.shows-dropdown').removeClass('reopened');
         // Sort all shows dropdowns
         $('.shows-dropdown .menu').each(function() {
             sortShowsDropdown($(this), isChecked);
@@ -245,7 +253,11 @@ $(document).ready(function() {
     
     // Prevent dropdown from closing when clicking on the toggle item
     $('.show-sort-toggle-item').on('click', function(e) {
-        e.stopPropagation();
+        e.stopPropagation(); // Prevent the dropdown from closing
+        var isChecked = $('.show-sort-toggle').is(':checked');
+        // Find the parent dropdown and reactivate it
+        console.log('sorted: ', isChecked);
+        $('.show-sort-toggle').prop('checked', !isChecked);
     });
     
     // Show fixed menu on scroll
