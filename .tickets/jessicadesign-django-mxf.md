@@ -1,6 +1,6 @@
 ---
 id: jessicadesign-django-mxf
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-01-04T15:33:39.677201504-08:00

@@ -9,7 +9,6 @@ Typical flow (agents)
    - `tk ready` → choose one item (highest priority, no blockers)
 2) **Work and update**
    - `tk add-note jd-123 "progress notes, including sub-tickets opened"`
-   - Reply in-thread with progress and attach artifacts/images; keep the discussion in one thread per issue id
 3) **Complete and release**
    - Add notes to AGENTS.md in the "Progress" section.
    - `tk close jd-123`

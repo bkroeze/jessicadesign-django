@@ -368,9 +368,10 @@ class Photoset(models.Model):
 
     def get_randomized_photos(self):
         """Get a random selection of photos, including the primary photo"""
-        randomized = self.photos.order_by("?")
+        # Filter out photos without images
+        randomized = self.photos.exclude(image='').exclude(image__isnull=True).order_by("?")
         out = []
-        if self.primary:
+        if self.primary and self.primary.image:
             out.append(self.primary)
         out.extend(randomized.exclude(id=self.primary.id))
         return out

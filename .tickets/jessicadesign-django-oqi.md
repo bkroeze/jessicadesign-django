@@ -1,6 +1,6 @@
 ---
 id: jessicadesign-django-oqi
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-01-04T15:36:22.110461409-08:00

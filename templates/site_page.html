@@ -23,8 +23,9 @@
                 </div>
                 <div class="divider"></div>
                 {% for show in shows %}
-                <a class="item show-item" href="{{ show.get_absolute_url }}" data-title="{{ show.title }}" data-date="{{ show.start_date|date:'Y-m-d' }}">{{ show.title }}</a>
+                <a class="item show-item" href="{{ show.get_absolute_url }}" data-title="{{ show.title }}" data-date="{{ show.start_date|date:'Y-m-d' }}" data-has-images="{{ show.images.count|yesno:'true,false' }}">{{ show.title }}{% if show.start_date %} ({{ show.start_date|date:'M-y' }}){% endif %}</a>
                 {% endfor %}
+                <div class="divider no-images-divider" style="display: none;"></div>
             </div>
         </div>
         {% endif %}
@@ -58,8 +59,9 @@
             </div>
             <div class="divider"></div>
             {% for show in shows %}
-            <a class="item show-item" href="{{ show.get_absolute_url }}" data-title="{{ show.title }}" data-date="{{ show.start_date|date:'Y-m-d' }}">{{ show.title }}</a>
+            <a class="item show-item" href="{{ show.get_absolute_url }}" data-title="{{ show.title }}" data-date="{{ show.start_date|date:'Y-m-d' }}" data-has-images="{{ show.images.count|yesno:'true,false' }}">{{ show.title }}{% if show.start_date %} ({{ show.start_date|date:'M-y' }}){% endif %}</a>
             {% endfor %}
+            <div class="divider no-images-divider" style="display: none;"></div>
         </div>
     </div>
     {% endif %}
@@ -99,8 +101,9 @@
                         </div>
                         <div class="divider"></div>
                         {% for show in shows %}
-                        <a class="item show-item" href="{{ show.get_absolute_url }}" data-title="{{ show.title }}" data-date="{{ show.start_date|date:'Y-m-d' }}">{{ show.title }}</a>
+                        <a class="item show-item" href="{{ show.get_absolute_url }}" data-title="{{ show.title }}" data-date="{{ show.start_date|date:'Y-m-d' }}" data-has-images="{{ show.images.count|yesno:'true,false' }}">{{ show.title }}{% if show.start_date %} ({{ show.start_date|date:'M-y' }}){% endif %}</a>
                         {% endfor %}
+                        <div class="divider no-images-divider" style="display: none;"></div>
                     </div>
                 </div>
                 {% endif %}
@@ -193,40 +196,79 @@ $(document).ready(function() {
     function sortShowsDropdown(dropdownMenu, sortByDate) {
         var items = dropdownMenu.find('.show-item').toArray();
         var divider = dropdownMenu.find('.divider').first();
+        var noImagesDivider = dropdownMenu.find('.no-images-divider');
         var toggleItem = dropdownMenu.find('.item').first(); // The toggle item
         
-        // Sort items
-        items.sort(function(a, b) {
-            var $a = $(a);
-            var $b = $(b);
-            
-            if (sortByDate) {
-                // Sort by date (descending, most recent first)
-                // Items without dates go to the end
-                var dateA = $a.data('date') || '';
-                var dateB = $b.data('date') || '';
-                if (!dateA && !dateB) return 0;
-                if (!dateA) return 1;  // A goes after B
-                if (!dateB) return -1; // B goes after A
-                return dateB.localeCompare(dateA);
+        // Separate items with and without images
+        var withImages = [];
+        var withoutImages = [];
+        items.forEach(function(item) {
+            if ($(item).data('has-images') === true || $(item).data('has-images') === 'true') {
+                withImages.push(item);
             } else {
-                // Sort by title (ascending, case-insensitive)
-                var titleA = ($a.data('title') || $a.text().trim()).toLowerCase();
-                var titleB = ($b.data('title') || $b.text().trim()).toLowerCase();
-                return titleA.localeCompare(titleB);
+                withoutImages.push(item);
             }
         });
         
-        // Remove all items and divider, then reinsert in correct order
+        // Sort function
+        function sortItems(itemsArray) {
+            itemsArray.sort(function(a, b) {
+                var $a = $(a);
+                var $b = $(b);
+                
+                if (sortByDate) {
+                    // Sort by date (descending, most recent first)
+                    // Items without dates go to the end
+                    var dateA = $a.data('date') || '';
+                    var dateB = $b.data('date') || '';
+                    if (!dateA && !dateB) return 0;
+                    if (!dateA) return 1;  // A goes after B
+                    if (!dateB) return -1; // B goes after A
+                    return dateB.localeCompare(dateA);
+                } else {
+                    // Sort by title (ascending, case-insensitive)
+                    var titleA = ($a.data('title') || $a.text().trim()).toLowerCase();
+                    var titleB = ($b.data('title') || $b.text().trim()).toLowerCase();
+                    return titleA.localeCompare(titleB);
+                }
+            });
+        }
+        
+        // Sort both sections
+        sortItems(withImages);
+        sortItems(withoutImages);
+        
+        // Remove all items and dividers, then reinsert in correct order
         items.forEach(function(item) {
             $(item).detach();
         });
         divider.detach();
+        noImagesDivider.detach();
         
-        // Reinsert in sorted order
+        // Reinsert in sorted order: toggle -> divider -> with images -> no-images-divider -> without images
         toggleItem.after(divider);
-        items.forEach(function(item) {
-            divider.after(item);
+        var lastElement = divider;
+        
+        // Add items with images
+        withImages.forEach(function(item) {
+            lastElement.after(item);
+            lastElement = $(item);
+        });
+        
+        // Add divider between sections (only if both sections have items)
+        if (withImages.length > 0 && withoutImages.length > 0) {
+            lastElement.after(noImagesDivider);
+            noImagesDivider.show();
+            lastElement = noImagesDivider;
+        } else {
+            noImagesDivider.hide();
+            dropdownMenu.append(noImagesDivider); // Keep it in DOM but hidden
+        }
+        
+        // Add items without images
+        withoutImages.forEach(function(item) {
+            lastElement.after(item);
+            lastElement = $(item);
         });
 
         setTimeout(function() {

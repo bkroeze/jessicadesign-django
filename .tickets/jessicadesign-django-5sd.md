@@ -5,7 +5,7 @@ deps: []
 links: []
 created: 2026-01-04T15:47:26.465401023-08:00
 type: epic
-priority: 2
+priority: 3
 ---
 # Implement comprehensive link checker for jessica.design
 
