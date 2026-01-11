@@ -23,7 +23,6 @@ def populate_theatre_slugs(apps, schema_editor):
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("blog", "0003_page"),
     ]

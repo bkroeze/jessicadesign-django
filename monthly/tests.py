@@ -1,6 +1,6 @@
-import pytest
 from datetime import datetime
 
+import pytest
 from django.urls import reverse
 from django.utils import timezone
 
@@ -29,22 +29,15 @@ class TestMonthlyViews:
         assert newsletters == [self.newsletter_new, self.newsletter_old]
         assert "Newer edition" in response.content.decode()
         assert "Older edition" in response.content.decode()
-        assert (
-            reverse("monthly:detail", kwargs={"year": 2024, "month": "02"})
-            in response.content.decode()
-        )
+        assert reverse("monthly:detail", kwargs={"year": 2024, "month": "02"}) in response.content.decode()
 
     def test_newsletter_detail_renders_content(self, client):
-        response = client.get(
-            reverse("monthly:detail", kwargs={"year": 2024, "month": "02"})
-        )
+        response = client.get(reverse("monthly:detail", kwargs={"year": 2024, "month": "02"}))
         assert response.status_code == 200
         assert response.context["newsletter"] == self.newsletter_new
         assert "Newer edition" in response.content.decode()
         assert "<strong>body</strong>" in response.content.decode()
 
     def test_newsletter_detail_missing(self, client):
-        response = client.get(
-            reverse("monthly:detail", kwargs={"year": 2023, "month": "12"})
-        )
+        response = client.get(reverse("monthly:detail", kwargs={"year": 2023, "month": "12"}))
         assert response.status_code == 404

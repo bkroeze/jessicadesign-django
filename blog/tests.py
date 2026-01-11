@@ -1,13 +1,8 @@
 import datetime
-import json
-import re
-import uuid
 
 import pytest
-from django.utils import timezone
-from django.utils.text import slugify
 
-from blog.models import Show, Tag, Theatre
+from blog.models import Show, Tag
 from blog.templatetags.entry_tags import do_typography_string
 
 from .factories import EntryFactory, ShowFactory, TheatreFactory
@@ -18,7 +13,7 @@ class TestBlog:
     def test_other_pages(self, client):
         entry = EntryFactory()
         for path in (
-            "/{}/".format(entry.created.year),
+            f"/{entry.created.year}/",
             "/atom/everything/",
         ):
             response = client.get(path)
@@ -85,9 +80,7 @@ class TestBlog:
 
     def test_search_title_displays_full_month_name(self, client):
         tag = Tag.objects.create(tag="llm-release")
-        entry = EntryFactory(
-            created=datetime.datetime(2025, 7, 1, tzinfo=datetime.timezone.utc)
-        )
+        entry = EntryFactory(created=datetime.datetime(2025, 7, 1, tzinfo=datetime.UTC))
         entry.tags.add(tag)
         response = client.get("/search/?tag=llm-release&year=2025&month=7")
         assert "Posts tagged llm-release in July, 2025" in response.content.decode()
@@ -151,9 +144,9 @@ class TestShowSorting:
 
         assert len(shows) == 4
 
-        show_dates = [(s.title, s.start_date) for s in shows]
+        [(s.title, s.start_date) for s in shows]
         dated_shows = [s for s in shows if s.start_date is not None]
-        undated_shows = [s for s in shows if s.start_date is None]
+        [s for s in shows if s.start_date is None]
 
         for i in range(len(dated_shows) - 1):
             assert dated_shows[i].start_date >= dated_shows[i + 1].start_date, (
@@ -168,7 +161,7 @@ class TestShowSorting:
         assert shows[3].title == "Undated Show"
 
     def test_shows_context_excludes_drafts(self):
-        draft_show = ShowFactory(
+        ShowFactory(
             title="Draft Show",
             slug="draft-show",
             start_date=datetime.date(2024, 12, 25),
@@ -202,9 +195,7 @@ class TestShowSorting:
         assert alpha_pos != -1
 
         assert beta_pos < gamma_pos, "Beta (June) should appear before Gamma (March)"
-        assert gamma_pos < alpha_pos, (
-            "Gamma (March) should appear before Alpha (January)"
-        )
+        assert gamma_pos < alpha_pos, "Gamma (March) should appear before Alpha (January)"
 
     def test_show_model_has_required_sorting_fields(self):
         show = Show.objects.get(slug="alpha-show")
@@ -222,6 +213,6 @@ class TestShowSorting:
         context = context_all(MockRequest())
         shows = list(context["shows"])
 
-        undated_show = next(s for s in shows if s.title == "Undated Show")
+        next(s for s in shows if s.title == "Undated Show")
         last_show = shows[-1]
         assert last_show.title == "Undated Show", "Undated show should be sorted last"

@@ -24,17 +24,13 @@ def tags_autocomplete(request):
     if query:
         entry_count = (
             Tag.objects.filter(id=OuterRef("pk"))
-            .annotate(
-                count=Count("entry", filter=Q(entry__is_draft=False), distinct=True)
-            )
+            .annotate(count=Count("entry", filter=Q(entry__is_draft=False), distinct=True))
             .values("count")
         )
 
         show_count = (
             Tag.objects.filter(id=OuterRef("pk"))
-            .annotate(
-                count=Count("show", filter=Q(show__is_draft=False), distinct=True)
-            )
+            .annotate(count=Count("show", filter=Q(show__is_draft=False), distinct=True))
             .values("count")
         )
 

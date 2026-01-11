@@ -9,6 +9,13 @@ test:
   
 check:
   uv run manage.py check
+  uv run ruff check .
+
+lint:
+  uv run ruff check .
+
+format:
+  uv run ruff format .
 
 makemigrations APP:
   uv run manage.py makemigrations {{APP}}

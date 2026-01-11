@@ -1,5 +1,6 @@
 from django.core.management.base import BaseCommand
-from blog.models import Entry, Blogmark, Quotation
+
+from blog.models import Blogmark, Entry, Quotation
 
 
 class Command(BaseCommand):

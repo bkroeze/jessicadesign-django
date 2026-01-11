@@ -1,6 +1,8 @@
-import pytest
-from .models import SubscriberCount
 import datetime
+
+import pytest
+
+from .models import SubscriberCount
 
 
 @pytest.mark.django_db

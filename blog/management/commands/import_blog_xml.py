@@ -1,16 +1,18 @@
-from django.conf import settings
-from django.core.management.base import BaseCommand
-from django.contrib.contenttypes.models import ContentType
-from blog.models import (
-    Entry,
-    Blogmark,
-    Tag,
-    Quotation,
-    Comment,
-)
-from xml.etree import ElementTree as ET
 import os
 import sys
+from xml.etree import ElementTree as ET
+
+from django.conf import settings
+from django.contrib.contenttypes.models import ContentType
+from django.core.management.base import BaseCommand
+
+from blog.models import (
+    Blogmark,
+    Comment,
+    Entry,
+    Quotation,
+    Tag,
+)
 
 
 def iter_rows(filepath):
@@ -57,12 +59,12 @@ def import_entries(xmldir):
     for row in iter_rows(os.path.join(xmldir, "blog_entry.xml")):
         entry, created = Entry.objects.get_or_create(
             id=row["id"],
-            defaults=dict(
-                body=row["body"],
-                created=row["created"],
-                title=row["title"],
-                slug=row["slug"],
-            ),
+            defaults={
+                "body": row["body"],
+                "created": row["created"],
+                "title": row["title"],
+                "slug": row["slug"],
+            },
         )
         print(entry, created)
 
@@ -79,15 +81,15 @@ def import_blogmarks(xmldir):
     for row in iter_rows(os.path.join(xmldir, "blog_blogmark.xml")):
         blogmark, created = Blogmark.objects.get_or_create(
             id=row["id"],
-            defaults=dict(
-                slug=row["slug"],
-                link_url=row["link_url"],
-                link_title=row["link_title"],
-                via_url=row["via_url"],
-                via_title=row["via_title"],
-                commentary=row["commentary"] or "",
-                created=row["created"],
-            ),
+            defaults={
+                "slug": row["slug"],
+                "link_url": row["link_url"],
+                "link_title": row["link_title"],
+                "via_url": row["via_url"],
+                "via_title": row["via_title"],
+                "commentary": row["commentary"] or "",
+                "created": row["created"],
+            },
         )
     for row in iter_rows(os.path.join(xmldir, "blog_blogmark_tags.xml")):
         blogmark_id = row["blogmark_id"]
@@ -101,13 +103,13 @@ def import_quotations(xmldir):
     for row in iter_rows(os.path.join(xmldir, "blog_quotation.xml")):
         quotation, created = Quotation.objects.get_or_create(
             id=row["id"],
-            defaults=dict(
-                slug=row["slug"],
-                quotation=row["quotation"],
-                source=row["source"],
-                source_url=row["source_url"],
-                created=row["created"],
-            ),
+            defaults={
+                "slug": row["slug"],
+                "quotation": row["quotation"],
+                "source": row["source"],
+                "source_url": row["source_url"],
+                "created": row["created"],
+            },
         )
     for row in iter_rows(os.path.join(xmldir, "blog_quotation_tags.xml")):
         quotation_id = row["quotation_id"]
@@ -152,25 +154,23 @@ def import_comments(xmldir):
         # </row>
         Comment.objects.get_or_create(
             id=row["id"],
-            defaults=dict(
-                content_type=content_type_models_by_name[
-                    content_types_by_id[row["content_type_id"]]["model"]
-                ],
-                object_id=row["object_id"],
-                body=row["body"],
-                created=row["created"] + "Z",
-                name=row["name"] or "",
-                url=row["url"],
-                email=row["email"],
-                openid=row["openid"],
-                ip=(row["ip"] or "0.0.0.0")
+            defaults={
+                "content_type": content_type_models_by_name[content_types_by_id[row["content_type_id"]]["model"]],
+                "object_id": row["object_id"],
+                "body": row["body"],
+                "created": row["created"] + "Z",
+                "name": row["name"] or "",
+                "url": row["url"],
+                "email": row["email"],
+                "openid": row["openid"],
+                "ip": (row["ip"] or "0.0.0.0")
                 .replace("xx.xx.xx.xx", "0.0.0.0")
                 .replace("xxx.xxx.xxx.xxx", "0.0.0.0")
                 .replace("unknown", "0.0.0.0"),
-                spam_status=row["spam_status"],
-                visible_on_site=row["visible_on_site"],
-                spam_reason=row["spam_reason"] or "",
-            ),
+                "spam_status": row["spam_status"],
+                "visible_on_site": row["visible_on_site"],
+                "spam_reason": row["spam_reason"] or "",
+            },
         )
         i += 1
         if i % 100 == 0:

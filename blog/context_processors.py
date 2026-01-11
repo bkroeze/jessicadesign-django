@@ -1,5 +1,6 @@
-from blog.models import Entry, Show, Theatre
 from django.core.cache import cache
+
+from blog.models import Entry, Show, Theatre
 
 
 def all(request):
@@ -15,10 +16,7 @@ def years_with_content():
     years = cache.get(cache_key)
     if not years:
         years = list(
-            set(
-                list(Entry.objects.datetimes("created", "year"))
-                + list(Show.objects.datetimes("created", "year"))
-            )
+            set(list(Entry.objects.datetimes("created", "year")) + list(Show.objects.datetimes("created", "year")))
         )
         years.sort()
         cache.set(cache_key, years, 60 * 60)

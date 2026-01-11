@@ -11,8 +11,7 @@ from django.http import Http404, HttpResponse
 from django.shortcuts import render
 from spellchecker import SpellChecker
 
-from blog.models import Entry, PhotoTag, Photoset, Show, Tag, load_mixed_objects
-
+from blog.models import Entry, Show, Tag, load_mixed_objects
 
 _spell = None
 
@@ -68,9 +67,6 @@ def search(request, q=None, return_context=False):
     search_q = search_q.strip()
     start = time.time()
 
-    query = None
-    rank_annotation = None
-
     selected_tags = request.GET.getlist("tag")
 
     if len(selected_tags) > 2:
@@ -87,13 +83,9 @@ def search(request, q=None, return_context=False):
         qs = klass.objects.filter(is_draft=False).annotate(
             type=models.Value(type_name, output_field=models.CharField())
         )
-        if selected_year and selected_year.isdigit() and 2000 <= int(selected_year):
+        if selected_year and selected_year.isdigit() and int(selected_year) >= 2000:
             qs = qs.filter(created__year=int(selected_year))
-        if (
-            selected_month
-            and selected_month.isdigit()
-            and 1 <= int(selected_month) <= 12
-        ):
+        if selected_month and selected_month.isdigit() and 1 <= int(selected_month) <= 12:
             qs = qs.filter(created__month=int(selected_month))
         if from_date:
             qs = qs.filter(created__gte=from_date)
@@ -106,9 +98,7 @@ def search(request, q=None, return_context=False):
         return qs.order_by()
 
     # Start with a .none() queryset just so we can union stuff onto it
-    qs = Entry.objects.annotate(
-        type=models.Value("empty", output_field=models.CharField())
-    )
+    qs = Entry.objects.annotate(type=models.Value("empty", output_field=models.CharField()))
     qs = qs.values(*values).none()
 
     type_counts_raw = {}
@@ -133,25 +123,15 @@ def search(request, q=None, return_context=False):
         ):
             tag_counts_raw[tag] = tag_counts_raw.get(tag, 0) + count
         for row in (
-            klass_qs.order_by()
-            .annotate(year=TruncYear("created"))
-            .values("year")
-            .annotate(n=models.Count("pk"))
+            klass_qs.order_by().annotate(year=TruncYear("created")).values("year").annotate(n=models.Count("pk"))
         ):
-            year_counts_raw[row["year"]] = (
-                year_counts_raw.get(row["year"], 0) + row["n"]
-            )
+            year_counts_raw[row["year"]] = year_counts_raw.get(row["year"], 0) + row["n"]
         # Only do month counts if a year is selected
         if selected_year:
             for row in (
-                klass_qs.order_by()
-                .annotate(month=TruncMonth("created"))
-                .values("month")
-                .annotate(n=models.Count("pk"))
+                klass_qs.order_by().annotate(month=TruncMonth("created")).values("month").annotate(n=models.Count("pk"))
             ):
-                month_counts_raw[row["month"]] = (
-                    month_counts_raw.get(row["month"], 0) + row["n"]
-                )
+                month_counts_raw[row["month"]] = month_counts_raw.get(row["month"], 0) + row["n"]
         qs = qs.union(klass_qs.values(*values))
 
     sort = request.GET.get("sort")
@@ -165,10 +145,7 @@ def search(request, q=None, return_context=False):
     qs = qs.order_by(db_sort)
 
     type_counts = sorted(
-        [
-            {"type": type_name, "n": value}
-            for type_name, value in list(type_counts_raw.items())
-        ],
+        [{"type": type_name, "n": value} for type_name, value in list(type_counts_raw.items())],
         key=lambda t: t["n"],
         reverse=True,
     )
@@ -184,10 +161,7 @@ def search(request, q=None, return_context=False):
     )
 
     month_counts = sorted(
-        [
-            {"month": month, "n": value}
-            for month, value in list(month_counts_raw.items())
-        ],
+        [{"month": month, "n": value} for month, value in list(month_counts_raw.items())],
         key=lambda t: t["month"],
     )
 
@@ -215,9 +189,7 @@ def search(request, q=None, return_context=False):
         "year": selected_year,
         "month": selected_month,
         "type": selected_type,
-        "month_name": (
-            calendar.month_name[int(selected_month)] if selected_month.isdigit() else ""
-        ),
+        "month_name": (calendar.month_name[int(selected_month)] if selected_month.isdigit() else ""),
         "from_date": from_date,
         "to_date": to_date,
     }
@@ -295,8 +267,6 @@ def tools_search_tags(request):
     q = request.GET.get("q", "").strip()
     results = []
     if q:
-        results = list(
-            Tag.objects.filter(tag__icontains=q).values_list("tag", flat=True)
-        )
+        results = list(Tag.objects.filter(tag__icontains=q).values_list("tag", flat=True))
         results.sort(key=lambda t: len(t))
     return HttpResponse(json.dumps({"tags": results}), content_type="application/json")

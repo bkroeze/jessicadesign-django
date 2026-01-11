@@ -3,7 +3,6 @@ from django.utils.safestring import mark_safe
 
 register = template.Library()
 
-from blog.models import Tag
 
 # Classes for different levels
 CLASSES = (
@@ -19,16 +18,11 @@ CLASSES = (
 )
 
 
-def make_css_rules(
-    min_size=0.7, max_size=2.0, units="em", selector_prefix=".tag-cloud ."
-):
+def make_css_rules(min_size=0.7, max_size=2.0, units="em", selector_prefix=".tag-cloud ."):
     num_classes = len(CLASSES)
     diff_each_time = (max_size - min_size) / (num_classes - 1)
     for i, klass in enumerate(CLASSES):
-        print(
-            "%s%s { font-size: %.2f%s; }"
-            % (selector_prefix, klass, min_size + (i * diff_each_time), units)
-        )
+        print("%s%s { font-size: %.2f%s; }" % (selector_prefix, klass, min_size + (i * diff_each_time), units))
 
 
 import math
@@ -63,7 +57,6 @@ def _tag_cloud_helper(tags):
     tags = list(tag_counts.keys())
     tags.sort()
     html_tags = []
-    intervals = 10.0
     log_max = log(max_count)
     log_min = log(min_count)
     diff = log_max - log_min
@@ -91,17 +84,11 @@ def tag_cloud():
 
     # Get tags for entries and shows
     cursor = connection.cursor()
-    cursor.execute(
-        "select tag from blog_entry_tags, blog_tag where blog_entry_tags.tag_id = blog_tag.id"
-    )
+    cursor.execute("select tag from blog_entry_tags, blog_tag where blog_entry_tags.tag_id = blog_tag.id")
     entry_tags = [row[0] for row in cursor.fetchall()]
-    cursor.execute(
-        "select tag from blog_show_tags, blog_tag where blog_show_tags.tag_id = blog_tag.id"
-    )
+    cursor.execute("select tag from blog_show_tags, blog_tag where blog_show_tags.tag_id = blog_tag.id")
     show_tags = [row[0] for row in cursor.fetchall()]
-    cursor.execute(
-        "select tag from blog_photo_tag_tags, blog_tag where blog_photo_tag_tags.tag_id = blog_tag.id"
-    )
+    cursor.execute("select tag from blog_photo_tag_tags, blog_tag where blog_photo_tag_tags.tag_id = blog_tag.id")
     photo_tag_tags = [row[0] for row in cursor.fetchall()]
     cursor.close()
     # Add them together

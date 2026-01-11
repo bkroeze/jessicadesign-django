@@ -1,4 +1,4 @@
-from datetime import timezone
+from datetime import UTC
 
 import factory
 import factory.django
@@ -7,7 +7,7 @@ import factory.fuzzy
 
 class BaseFactory(factory.django.DjangoModelFactory):
     slug = factory.Sequence(lambda n: "slug%d" % n)
-    created = factory.Faker("past_datetime", tzinfo=timezone.utc)
+    created = factory.Faker("past_datetime", tzinfo=UTC)
 
 
 class EntryFactory(BaseFactory):

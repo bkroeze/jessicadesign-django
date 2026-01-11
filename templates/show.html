@@ -47,18 +47,19 @@
     </div>
     {% endif %}
     
-    {% if show.description %}
-    <div class="ui divider"></div>
-    <div class="description">
-        {{ show.description|linebreaks }}
-    </div>
-    {% endif %}
-    
     {% if show.images.exists %}
     <div class="ui divider"></div>
     <h3 class="ui header">Images</h3>
     {% show_carousel show %}
     {% endif %}
+    
+    {% if show.description %}
+    <div class="ui divider"></div>
+    <div class="description">
+        {{ show.description }}
+    </div>
+    {% endif %}
+    
 </div>
 
 {% if reviews %}

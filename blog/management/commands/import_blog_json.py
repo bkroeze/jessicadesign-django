@@ -1,14 +1,16 @@
-from django.core.management.base import BaseCommand
-from datetime import timezone
-from blog.models import (
-    Entry,
-    Blogmark,
-    Tag,
-    Quotation,
-)
+import json
+from datetime import UTC
+
 import requests
 from dateutil import parser
-import json
+from django.core.management.base import BaseCommand
+
+from blog.models import (
+    Blogmark,
+    Entry,
+    Quotation,
+    Tag,
+)
 
 
 class Command(BaseCommand):
@@ -37,9 +39,7 @@ class Command(BaseCommand):
         if tag_with:
             tag_with_tag = Tag.objects.get_or_create(tag=tag_with)[0]
 
-        is_url = url_or_path_to_json.startswith(
-            "http://"
-        ) or url_or_path_to_json.startswith("https://")
+        is_url = url_or_path_to_json.startswith("http://") or url_or_path_to_json.startswith("https://")
 
         if is_url:
             items = requests.get(url_or_path_to_json).json()
@@ -47,46 +47,44 @@ class Command(BaseCommand):
             items = json.load(open(url_or_path_to_json))
 
         for item in items:
-            created = parser.parse(item["datetime"]).replace(tzinfo=timezone.utc)
+            created = parser.parse(item["datetime"]).replace(tzinfo=UTC)
             was_created = False
             slug = item["slug"][:64].strip("-")
             if item["type"] == "entry":
                 klass = Entry
-                kwargs = dict(
-                    body=item["body"],
-                    title=item["title"],
-                    created=created,
-                    slug=slug,
-                    metadata=item,
-                )
+                kwargs = {
+                    "body": item["body"],
+                    "title": item["title"],
+                    "created": created,
+                    "slug": slug,
+                    "metadata": item,
+                }
             elif item["type"] == "quotation":
                 klass = Quotation
-                kwargs = dict(
-                    quotation=item["quotation"],
-                    source=item["source"],
-                    source_url=item["source_url"],
-                    created=created,
-                    slug=slug,
-                    metadata=item,
-                )
+                kwargs = {
+                    "quotation": item["quotation"],
+                    "source": item["source"],
+                    "source_url": item["source_url"],
+                    "created": created,
+                    "slug": slug,
+                    "metadata": item,
+                }
             elif item["type"] == "blogmark":
                 klass = Blogmark
-                kwargs = dict(
-                    slug=slug,
-                    link_url=item["link_url"],
-                    link_title=item["link_title"],
-                    via_url=item.get("via_url") or "",
-                    via_title=item.get("via_title") or "",
-                    commentary=item["commentary"] or "",
-                    created=created,
-                    metadata=item,
-                )
+                kwargs = {
+                    "slug": slug,
+                    "link_url": item["link_url"],
+                    "link_title": item["link_title"],
+                    "via_url": item.get("via_url") or "",
+                    "via_title": item.get("via_title") or "",
+                    "commentary": item["commentary"] or "",
+                    "created": created,
+                    "metadata": item,
+                }
             else:
                 assert False, "type should be known, %s" % item["type"]
             if item.get("import_ref"):
-                obj, was_created = klass.objects.update_or_create(
-                    import_ref=item["import_ref"], defaults=kwargs
-                )
+                obj, was_created = klass.objects.update_or_create(import_ref=item["import_ref"], defaults=kwargs)
             else:
                 obj = klass.objects.create(**kwargs)
             tags = [Tag.objects.get_or_create(tag=tag)[0] for tag in item["tags"]]

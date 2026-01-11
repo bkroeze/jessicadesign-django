@@ -5,22 +5,21 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('blog', '0002_alter_show_theatre_alter_theatre_website'),
+        ("blog", "0002_alter_show_theatre_alter_theatre_website"),
     ]
 
     operations = [
         migrations.CreateModel(
-            name='Page',
+            name="Page",
             fields=[
-                ('id', models.AutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('created', models.DateTimeField(default=django.utils.timezone.now)),
-                ('slug', models.SlugField(blank=True, null=True, unique=True)),
-                ('title', models.CharField(max_length=255)),
-                ('content', models.TextField()),
-                ('is_draft', models.BooleanField(default=False)),
-                ('is_markdown', models.BooleanField(default=False)),
+                ("id", models.AutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                ("created", models.DateTimeField(default=django.utils.timezone.now)),
+                ("slug", models.SlugField(blank=True, null=True, unique=True)),
+                ("title", models.CharField(max_length=255)),
+                ("content", models.TextField()),
+                ("is_draft", models.BooleanField(default=False)),
+                ("is_markdown", models.BooleanField(default=False)),
             ],
         ),
     ]

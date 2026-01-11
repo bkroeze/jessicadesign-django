@@ -5,20 +5,21 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('blog', '0001_initial'),
+        ("blog", "0001_initial"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='show',
-            name='theatre',
-            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.CASCADE, to='blog.theatre'),
+            model_name="show",
+            name="theatre",
+            field=models.ForeignKey(
+                blank=True, null=True, on_delete=django.db.models.deletion.CASCADE, to="blog.theatre"
+            ),
         ),
         migrations.AlterField(
-            model_name='theatre',
-            name='website',
+            model_name="theatre",
+            name="website",
             field=models.URLField(blank=True, max_length=255, null=True),
         ),
     ]

@@ -11,7 +11,7 @@ class Base(Feed):
     author_name = "Jessica Kroeze"
 
     def __call__(self, request, *args, **kwargs):
-        response = super(Base, self).__call__(request, *args, **kwargs)
+        response = super().__call__(request, *args, **kwargs)
         # Open CORS headers
         response["Access-Control-Allow-Origin"] = "*"
         response["Access-Control-Allow-Methods"] = "GET, OPTIONS"
@@ -22,11 +22,7 @@ class Base(Feed):
         return response
 
     def item_link(self, item):
-        return (
-            "https://jessicadesign.art"
-            + item.get_absolute_url()
-            + "#atom-%s" % self.ga_source
-        )
+        return "https://jessicadesign.art" + item.get_absolute_url() + "#atom-%s" % self.ga_source
 
     def item_categories(self, item):
         return [t.tag for t in item.tags.all()]
@@ -48,11 +44,7 @@ class Entries(Base):
     ga_source = "entries"
 
     def items(self):
-        return (
-            Entry.objects.filter(is_draft=False)
-            .prefetch_related("tags")
-            .order_by("-created")[:15]
-        )
+        return Entry.objects.filter(is_draft=False).prefetch_related("tags").order_by("-created")[:15]
 
     def item_title(self, item):
         return item.title
@@ -71,11 +63,7 @@ class Shows(Base):
     ga_source = "shows"
 
     def items(self):
-        return (
-            Show.objects.filter(is_draft=False)
-            .prefetch_related("tags")
-            .order_by("-created")[:15]
-        )
+        return Show.objects.filter(is_draft=False).prefetch_related("tags").order_by("-created")[:15]
 
     def item_title(self, item):
         return item.title
@@ -93,24 +81,14 @@ class Everything(Base):
     ga_source = "everything"
 
     def items(self):
-        last_30_entries = list(
-            Entry.objects.filter(is_draft=False)
-            .prefetch_related("tags")
-            .order_by("-created")[:30]
-        )
-        last_30_shows = list(
-            Show.objects.filter(is_draft=False)
-            .prefetch_related("tags")
-            .order_by("-created")[:30]
-        )
+        last_30_entries = list(Entry.objects.filter(is_draft=False).prefetch_related("tags").order_by("-created")[:30])
+        last_30_shows = list(Show.objects.filter(is_draft=False).prefetch_related("tags").order_by("-created")[:30])
         combined = last_30_shows + last_30_entries
         combined.sort(key=lambda e: e.created, reverse=True)
         return combined[:30]
 
     def item_title(self, item):
-        if isinstance(item, Entry):
-            return item.title
-        elif isinstance(item, Show):
+        if isinstance(item, (Entry, Show)):
             return item.title
         else:
             return "Unknown item type"
@@ -120,7 +98,7 @@ class SeriesFeed(Everything):
     ga_source = "series"
 
     def __init__(self, series):
-        self.title = "JessicaDesign.art: {}".format(series.title)
+        self.title = f"JessicaDesign.art: {series.title}"
         self.series = series
 
     def items(self):
@@ -131,7 +109,7 @@ class EverythingTagged(Everything):
     ga_source = "tag"
 
     def __init__(self, title, items):
-        self.title = "JessicaDesign.art: {}".format(title)
+        self.title = f"JessicaDesign.art: {title}"
         self._items = items
 
     def items(self):
@@ -139,15 +117,9 @@ class EverythingTagged(Everything):
 
 
 def sitemap(request):
-    xml = [
-        '<?xml version="1.0" encoding="UTF-8"?>'
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-    ]
+    xml = ['<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for klass in (Entry, Show):
         for obj in klass.objects.exclude(is_draft=True).only("slug", "created"):
-            xml.append(
-                "<url><loc>https://jessicadesign.art%s</loc></url>"
-                % obj.get_absolute_url()
-            )
+            xml.append("<url><loc>https://jessicadesign.art%s</loc></url>" % obj.get_absolute_url())
     xml.append("</urlset>")
     return HttpResponse("\n".join(xml), content_type="application/xml")

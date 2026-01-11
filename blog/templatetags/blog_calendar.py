@@ -2,8 +2,9 @@ from django import template
 
 register = template.Library()
 
-from blog.models import Entry, Photo, PhotoTag, Photoset, Show
-import datetime, copy
+import datetime
+
+from blog.models import Entry, Photoset, PhotoTag, Show
 
 # This code used to use the following:
 #   import calendar
@@ -64,7 +65,7 @@ MODELS_TO_CHECK = (  # Name, model, score
 
 
 def make_empty_day_dict(date):
-    d = dict([(key, []) for key, _1, _2, _3 in MODELS_TO_CHECK])
+    d = {key: [] for key, _1, _2, _3 in MODELS_TO_CHECK}
     d.update({"day": date, "populated": False, "display": True})
     return d
 
@@ -79,14 +80,12 @@ def attribute_lookup(obj, attr_string):
 
 def calendar_context(date):
     "Renders a summary calendar for the given month"
-    day_things = dict(
-        [(d, make_empty_day_dict(d)) for d in itermonthdates(date.year, date.month)]
-    )
+    day_things = {d: make_empty_day_dict(d) for d in itermonthdates(date.year, date.month)}
     # Flag all days NOT in year/month as display: False
     for day in list(day_things.keys()):
         if day.month != date.month:
             day_things[day]["display"] = False
-    for name, model, score, created_lookup in MODELS_TO_CHECK:
+    for name, model, _score, created_lookup in MODELS_TO_CHECK:
         lookup_args = {
             created_lookup + "__month": date.month,
             created_lookup + "__year": date.year,
@@ -140,7 +139,7 @@ PURPLE = (163, 143, 183)
 WHITE = (255, 255, 255)
 
 
-class ColourGradient(object):
+class ColourGradient:
     def __init__(self, min_col, max_col):
         self.min_col = min_col
         self.max_col = max_col
@@ -152,7 +151,7 @@ class ColourGradient(object):
         def calc(pair):
             return (pair[0] - pair[1]) * f + pair[1]
 
-        return tuple(map(calc, list(zip(self.max_col, self.min_col))))
+        return tuple(map(calc, list(zip(self.max_col, self.min_col, strict=False))))
 
     def pick_css(self, f):
         "Returns e.g. rgb(0, 0, 0)"
@@ -175,6 +174,6 @@ def description_for_day(day):
 def score_for_day(day):
     "1 point/photo, 2 points for show/photo_tag/photoset, 4 points for entry"
     score = 0
-    for name, model, points, created_lookup in MODELS_TO_CHECK:
+    for name, _model, points, _created_lookup in MODELS_TO_CHECK:
         score += points * len(day[name])
     return score

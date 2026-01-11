@@ -1,36 +1,35 @@
-# coding=utf8
-from collections import Counter
 import datetime
 import hashlib
 import hmac
 import logging
 import os
 import random
+from collections import Counter
 from urllib.parse import urlencode
 
-from bs4 import BeautifulSoup as Soup
 import cloudflare
+import pytz
+import requests
+from bs4 import BeautifulSoup as Soup
 from django.conf import settings
 from django.contrib.admin.views.decorators import staff_member_required
 from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
 from django.db import models
 from django.db.models import CharField, Value
-from django.http import JsonResponse
-from django.http import Http404, HttpResponse, HttpResponsePermanentRedirect as Redirect
+from django.http import Http404, HttpResponse, JsonResponse
+from django.http import HttpResponsePermanentRedirect as Redirect
 from django.shortcuts import get_object_or_404, render
 from django.test import Client
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
-import pytz
-import requests
 
 from .models import (
     Entry,
     Page,
     Photo,
-    PhotoTag,
     Photoset,
+    PhotoTag,
     PreviousTagName,
     Review,
     Series,
@@ -88,20 +87,14 @@ def archive_item(request, year, month, day, slug):
         except Http404:
             continue
 
-        template = getattr(obj, "custom_template", None) or "{}.html".format(
-            content_type
-        )
+        template = getattr(obj, "custom_template", None) or f"{content_type}.html"
 
         updates = []
         if isinstance(obj, Entry):
             updates = list(obj.updates.order_by("created"))
             for update in updates:
                 update.created_str = (
-                    str(
-                        update.created.astimezone(
-                            pytz.timezone("America/Los_Angeles")
-                        ).time()
-                    )
+                    str(update.created.astimezone(pytz.timezone("America/Los_Angeles")).time())
                     .split(".")[0]
                     .rsplit(":", 1)[0]
                 )
@@ -128,7 +121,7 @@ def archive_item(request, year, month, day, slug):
             else:
                 six_months = datetime.timedelta(days=180)
                 if obj.created < timezone.now() - six_months:
-                    response["Cache-Control"] = "s-maxage={}".format(24 * 60 * 60)
+                    response["Cache-Control"] = f"s-maxage={24 * 60 * 60}"
             response["x-enable-card"] = "1"
             return response
         except Exception as e:
@@ -231,9 +224,7 @@ def entry_updates(request, entry_id):
     updates = list(entry.updates.order_by("created"))
     for update in updates:
         update.created_str = (
-            str(update.created.astimezone(pytz.timezone("America/Los_Angeles")).time())
-            .split(".")[0]
-            .rsplit(":", 1)[0]
+            str(update.created.astimezone(pytz.timezone("America/Los_Angeles")).time()).split(".")[0].rsplit(":", 1)[0]
         )
     response = render(request, "entry_updates.html", {"updates": updates})
     response["Cache-Control"] = "s-maxage=10"
@@ -253,11 +244,7 @@ def entry_updates_json(request, entry_id):
                     "id": update.id,
                     "created": update.created.isoformat(),
                     "created_str": (
-                        str(
-                            update.created.astimezone(
-                                pytz.timezone("America/Los_Angeles")
-                            ).time()
-                        )
+                        str(update.created.astimezone(pytz.timezone("America/Los_Angeles")).time())
                         .split(".")[0]
                         .rsplit(":", 1)[0]
                     ),
@@ -286,16 +273,10 @@ def find_current_tags(num=5):
     last_400_tags = list(
         Tag.entry_set.through.objects.annotate(created=models.F("entry__created"))
         .values("tag__tag", "created")
-        .union(
-            Tag.show_set.through.objects.annotate(
-                created=models.F("show__created")
-            ).values("tag__tag", "created")
-        )
+        .union(Tag.show_set.through.objects.annotate(created=models.F("show__created")).values("tag__tag", "created"))
         .order_by("-created")[:400]
     )
-    counter = Counter(
-        t["tag__tag"] for t in last_400_tags if t["tag__tag"] not in BLACKLISTED_TAGS
-    )
+    counter = Counter(t["tag__tag"] for t in last_400_tags if t["tag__tag"] not in BLACKLISTED_TAGS)
     candidates = [p[0] for p in counter.most_common(30)]
     random.shuffle(candidates)
     tags = Tag.objects.in_bulk(candidates[:num], field_name="tag")
@@ -313,15 +294,9 @@ def archive_year(request, year):
     max_count = 0
     for month in range(1, 12 + 1):
         date = datetime.date(year=year, month=month, day=1)
-        entry_count = Entry.objects.filter(
-            created__year=year, created__month=month, is_draft=False
-        ).count()
-        show_count = Show.objects.filter(
-            created__year=year, created__month=month, is_draft=False
-        ).count()
-        photo_count = Photo.objects.filter(
-            created__year=year, created__month=month
-        ).count()
+        entry_count = Entry.objects.filter(created__year=year, created__month=month, is_draft=False).count()
+        show_count = Show.objects.filter(created__year=year, created__month=month, is_draft=False).count()
+        photo_count = Photo.objects.filter(created__year=year, created__month=month).count()
         month_count = entry_count + show_count + photo_count
         if month_count:
             counts = [
@@ -336,9 +311,9 @@ def archive_year(request, year):
                     "counts": counts,
                     "counts_not_0": counts_not_0,
                     "entries": list(
-                        Entry.objects.filter(
-                            created__year=year, created__month=month, is_draft=False
-                        ).order_by("created")
+                        Entry.objects.filter(created__year=year, created__month=month, is_draft=False).order_by(
+                            "created"
+                        )
                     ),
                 }
             )
@@ -368,17 +343,13 @@ def archive_month(request, year, month):
         (Photoset, "photoset", "photo set", "photo sets"),
     ):
         ids = list(
-            model.objects.filter(
-                created__year=year, created__month=month, is_draft=False
-            ).values_list("id", flat=True)
+            model.objects.filter(created__year=year, created__month=month, is_draft=False).values_list("id", flat=True)
         )
         if ids:
             items.extend(
                 [
                     {"type": type_name, "obj": obj}
-                    for obj in list(
-                        model.objects.prefetch_related("tags").in_bulk(ids).values()
-                    )
+                    for obj in list(model.objects.prefetch_related("tags").in_bulk(ids).values())
                 ]
             )
             type_counts.append(
@@ -476,12 +447,8 @@ def top_tags(request):
     """Display recent headlines for the 10 most popular tags."""
     tags = (
         Tag.objects.annotate(
-            entry_count=models.Count(
-                "entry", filter=models.Q(entry__is_draft=False), distinct=True
-            ),
-            show_count=models.Count(
-                "show", filter=models.Q(show__is_draft=False), distinct=True
-            ),
+            entry_count=models.Count("entry", filter=models.Q(entry__is_draft=False), distinct=True),
+            show_count=models.Count("show", filter=models.Q(show__is_draft=False), distinct=True),
         )
         .annotate(total=models.F("entry_count") + models.F("show_count"))
         .order_by("-total")[:10]
@@ -490,9 +457,7 @@ def top_tags(request):
         {
             "tag": tag,
             "total": tag.total,
-            "recent_entries": tag.entry_set.filter(is_draft=False).order_by("-created")[
-                :5
-            ],
+            "recent_entries": tag.entry_set.filter(is_draft=False).order_by("-created")[:5],
         }
         for tag in tags
     ]
@@ -515,9 +480,7 @@ INTERSECTION_SQL = """
 def archive_tag(request, tags, atom=False):
     from .feeds import EverythingTagged
 
-    tags_ = Tag.objects.filter(tag__in=tags.split("+")).values_list("tag", flat=True)[
-        :3
-    ]
+    tags_ = Tag.objects.filter(tag__in=tags.split("+")).values_list("tag", flat=True)[:3]
     if not tags_:
         # Try for a previous tag name
         if "+" not in tags:
@@ -551,9 +514,7 @@ def archive_tag(request, tags, atom=False):
         items.extend(
             [
                 {"type": content_type, "obj": obj}
-                for obj in list(
-                    model.objects.prefetch_related("tags").in_bulk(ids).values()
-                )
+                for obj in list(model.objects.prefetch_related("tags").in_bulk(ids).values())
             ]
         )
     if not items:
@@ -572,15 +533,13 @@ def archive_tag(request, tags, atom=False):
         raise Http404
 
     if atom:
-        response = EverythingTagged(
-            ", ".join(tags), (item["obj"] for item in page.object_list)
-        )(request)
+        response = EverythingTagged(", ".join(tags), (item["obj"] for item in page.object_list))(request)
         # Pagination in link: header
         if page.has_next():
             query_dict = request.GET.copy()
             query_dict["page"] = str(page.next_page_number())
             next_url = request.path + "?" + query_dict.urlencode()
-            response["link"] = '<{}>; rel="next"'.format(next_url)
+            response["link"] = f'<{next_url}>; rel="next"'
         return response
 
     return render(
@@ -606,9 +565,7 @@ def series_index(request):
         request,
         "series_index.html",
         {
-            "all_series": Series.objects.all().annotate(
-                num_entries=models.Count("entry")
-            ),
+            "all_series": Series.objects.all().annotate(num_entries=models.Count("entry")),
         },
     )
 
@@ -621,8 +578,7 @@ def archive_series(request, slug):
         {
             "series": series,
             "items": [
-                {"type": "entry", "obj": obj}
-                for obj in series.entry_set.order_by("created").prefetch_related("tags")
+                {"type": "entry", "obj": obj} for obj in series.entry_set.order_by("created").prefetch_related("tags")
             ],
         },
     )
@@ -671,12 +627,8 @@ def write(request):
 @staff_member_required
 def tools(request):
     if request.POST.get("purge_all"):
-        cf = cloudflare.CloudFlare(
-            email=settings.CLOUDFLARE_EMAIL, token=settings.CLOUDFLARE_TOKEN
-        )
-        cf.zones.purge_cache.delete(
-            settings.CLOUDFLARE_ZONE_ID, data={"purge_everything": True}
-        )
+        cf = cloudflare.CloudFlare(email=settings.CLOUDFLARE_EMAIL, token=settings.CLOUDFLARE_TOKEN)
+        cf.zones.purge_cache.delete(settings.CLOUDFLARE_ZONE_ID, data={"purge_everything": True})
         return Redirect(request.path + "?msg=Cache+purged")
     return render(
         request,
@@ -714,9 +666,7 @@ def archive_day_redirect(request, yyyy, mm, dd):
 
 # /archive/2003/09/05/listamatic
 def archive_item_redirect(request, yyyy, mm, dd, slug):
-    return Redirect(
-        "/%s/%s/%d/%s" % (yyyy, MONTHS_3_REV_REV[int(mm)].title(), int(dd), slug)
-    )
+    return Redirect("/%s/%s/%d/%s" % (yyyy, MONTHS_3_REV_REV[int(mm)].title(), int(dd), slug))
 
 
 # For use with datasette-auth-existing-cookies
@@ -877,7 +827,7 @@ def screenshot_card(request, path):
         screenshot_bytes,
         content_type="image/png",
     )
-    response["Cache-Control"] = "s-maxage={}".format(365 * 60 * 60)
+    response["Cache-Control"] = f"s-maxage={365 * 60 * 60}"
     return response
 
 
@@ -918,9 +868,7 @@ def generate_screenshot_url(
     return f"{worker_url.rstrip('/')}/?{urlencode(params, safe='')}"
 
 
-def _make_message(
-    target_url: str, version: str, width: str, height: str, js: str, css: str
-) -> str:
+def _make_message(target_url: str, version: str, width: str, height: str, js: str, css: str) -> str:
     """Message string that must exactly match the Worker implementation."""
     return f"{target_url}|{version}|{width}|{height}|{js}|{css}"
 

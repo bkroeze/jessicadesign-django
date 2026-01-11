@@ -1,4 +1,5 @@
 import os
+
 import dj_database_url
 from dotenv import load_dotenv
 
@@ -187,7 +188,7 @@ if not DEBUG:
     SESSION_COOKIE_SECURE = bool(os.environ.get("SESSION_COOKIE_SECURE", False))
     CSRF_COOKIE_SECURE = bool(os.environ.get("CSRF_COOKIE_SECURE", False))
     X_FRAME_OPTIONS = "DENY"
-    
+
     production_hosts = ["jd.barnlab.dev", "mountain.local", "localhost", "127.0.0.1"]
     if os.environ.get("ALLOWED_HOSTS"):
         production_hosts.extend(os.environ["ALLOWED_HOSTS"].split(","))

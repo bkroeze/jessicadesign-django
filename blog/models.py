@@ -1,5 +1,5 @@
-from collections import Counter
 import re
+from collections import Counter
 from xml.etree import ElementTree
 
 import arrow
@@ -36,10 +36,7 @@ class Tag(models.Model):
         return "/tags/%s/" % self.tag
 
     def get_link(self, reltag=False):
-        return mark_safe(
-            '<a href="%s"%s>%s</a>'
-            % (self.get_absolute_url(), (reltag and ' rel="tag"' or ""), self)
-        )
+        return mark_safe('<a href="%s"%s>%s</a>' % (self.get_absolute_url(), (reltag and ' rel="tag"' or ""), self))
 
     def get_reltag(self):
         return self.get_link(reltag=True)
@@ -69,9 +66,7 @@ class Tag(models.Model):
 
         result = (
             Tag.objects.filter(pk=self.pk)
-            .annotate(
-                total_count=Sum(Coalesce(entry_count, 0) + Coalesce(show_count, 0))
-            )
+            .annotate(total_count=Sum(Coalesce(entry_count, 0) + Coalesce(show_count, 0)))
             .values("total_count")
             .first()
         )
@@ -99,9 +94,7 @@ class Tag(models.Model):
                 (Entry, "entry_set"),
                 (Show, "show_set"),
             ):
-                qs = klass.objects.filter(
-                    pk__in=getattr(self, collection).all()
-                ).values_list("tags__tag", flat=True)
+                qs = klass.objects.filter(pk__in=getattr(self, collection).all()).values_list("tags__tag", flat=True)
                 counts.update(t for t in qs if t != self.tag)
             tag_names = [p[0] for p in counts.most_common(limit)]
             tags_by_name = {t.tag: t for t in Tag.objects.filter(tag__in=tag_names)}
@@ -133,7 +126,7 @@ class Series(models.Model):
         return self.entry_set.filter(is_draft=False).order_by("created")
 
     def get_absolute_url(self):
-        return "/series/{}/".format(self.slug)
+        return f"/series/{self.slug}/"
 
     def __str__(self):
         return self.title
@@ -311,17 +304,12 @@ class Photo(models.Model):
     is_draft = models.BooleanField(default=False)
 
     def shows(self):
-        return Show.objects.filter(images__in=[self], is_draft=False).order_by(
-            "-start_date"
-        )
+        return Show.objects.filter(images__in=[self], is_draft=False).order_by("-start_date")
 
     def first_show(self):
         """Get the first show (oldest by start_date or created) that uses this photo."""
         # Order by start_date first (NULLs come last), then by created for shows without start_date
-        shows = (
-            Show.objects.filter(images__in=[self], is_draft=False)
-            .order_by("start_date", "created")
-        )
+        shows = Show.objects.filter(images__in=[self], is_draft=False).order_by("start_date", "created")
         return shows.first()
 
     def save(self, *args, **kwargs):
@@ -369,7 +357,7 @@ class Photoset(models.Model):
     def get_randomized_photos(self):
         """Get a random selection of photos, including the primary photo"""
         # Filter out photos without images
-        randomized = self.photos.exclude(image='').exclude(image__isnull=True).order_by("?")
+        randomized = self.photos.exclude(image="").exclude(image__isnull=True).order_by("?")
         out = []
         if self.primary and self.primary.image:
             out.append(self.primary)
@@ -384,9 +372,7 @@ class Show(models.Model):
     created = models.DateTimeField(default=timezone.now)
     title = models.CharField(max_length=255)
     slug = models.SlugField(unique=True, null=True, blank=True)
-    theatre = models.ForeignKey(
-        Theatre, null=True, blank=True, on_delete=models.CASCADE
-    )
+    theatre = models.ForeignKey(Theatre, null=True, blank=True, on_delete=models.CASCADE)
     start_date = models.DateField(null=True, blank=True)
     end_date = models.DateField(null=True, blank=True)
     description = models.TextField(blank=True, null=True)
@@ -395,9 +381,7 @@ class Show(models.Model):
     is_draft = models.BooleanField(default=False)
 
     def photos(self):
-        return Photo.objects.filter(shows__in=[self], is_draft=False).order_by(
-            "-created"
-        )
+        return Photo.objects.filter(shows__in=[self], is_draft=False).order_by("-created")
 
     def __str__(self):
         return self.title
@@ -524,18 +508,10 @@ class Comment(models.Model):
         bits = []
         bits.append(self.get_spam_status_display())
         bits.append("<br>")
-        bits.append(
-            '<form class="flagspam" action="/admin/flagspam/" ' + ' method="post">'
-        )
+        bits.append('<form class="flagspam" action="/admin/flagspam/" ' + ' method="post">')
         bits.append('<input type="hidden" name="id" value="%s">' % self.id)
-        bits.append(
-            '<input type="submit" class="submit" '
-            + 'name="flag_as_spam" value="SPAM"> '
-        )
-        bits.append(
-            '<input type="submit" class="submit" '
-            + 'name="flag_as_approved" value="OK">'
-        )
+        bits.append('<input type="submit" class="submit" ' + 'name="flag_as_spam" value="SPAM"> ')
+        bits.append('<input type="submit" class="submit" ' + 'name="flag_as_approved" value="OK">')
         bits.append("</form>")
         return "".join(bits)
 

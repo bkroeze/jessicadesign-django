@@ -1,41 +1,36 @@
-from django.urls import path, re_path, include
-from django.contrib import admin
-from django.http import (
-    HttpResponseRedirect,
-    HttpResponsePermanentRedirect,
-    HttpResponse,
-)
-from django.views.decorators.cache import never_cache
-from django.conf import settings
-from blog import views as blog_views
-from blog import search as search_views
-from blog import tag_views
-from blog import feeds
-from feedstats.utils import count_subscribers
-import os
 import importlib.metadata
 import json
-from proxy.views import proxy_view
-from pictures.conf import get_settings
 import logging
+import os
+
+from django.conf import settings
+from django.contrib import admin
+from django.http import (
+    HttpResponse,
+    HttpResponsePermanentRedirect,
+    HttpResponseRedirect,
+)
+from django.urls import include, path, re_path
+from django.views.decorators.cache import never_cache
+from pictures.conf import get_settings
+from proxy.views import proxy_view
+
+from blog import feeds, tag_views
+from blog import search as search_views
+from blog import views as blog_views
+from feedstats.utils import count_subscribers
 
 handler404 = "blog.views.custom_404"
 logger = logging.getLogger("blog")
 
 
 def wellknown_webfinger(request):
-    remote_url = (
-        "https://fedi.jessicadesign.art/.well-known/webfinger?"
-        + request.META["QUERY_STRING"]
-    )
+    remote_url = "https://fedi.jessicadesign.art/.well-known/webfinger?" + request.META["QUERY_STRING"]
     return proxy_view(request, remote_url)
 
 
 def wellknown_hostmeta(request):
-    remote_url = (
-        "https://fedi.jessicadesign.art/.well-known/host-meta?"
-        + request.META["QUERY_STRING"]
-    )
+    remote_url = "https://fedi.jessicadesign.art/.well-known/host-meta?" + request.META["QUERY_STRING"]
     return proxy_view(request, remote_url)
 
 
@@ -57,13 +52,11 @@ FAVICON = open(os.path.join(settings.BASE_DIR, "static/favicon.ico"), "rb").read
 
 def static_redirect(request):
     logger.info("Static redirect")
-    return HttpResponsePermanentRedirect(
-        "http://static.jessicadesign.art%s" % request.get_full_path()
-    )
+    return HttpResponsePermanentRedirect("http://static.jessicadesign.art%s" % request.get_full_path())
 
 
 def tag_redirect(request, tag):
-    return HttpResponsePermanentRedirect("/tags/{}/".format(tag))
+    return HttpResponsePermanentRedirect(f"/tags/{tag}/")
 
 
 STAGING_ROBOTS_TXT = """
@@ -102,13 +95,9 @@ def favicon_ico(request):
 def versions(request):
     installed_packages = [
         (dist.metadata["Name"], dist.version)
-        for dist in sorted(
-            importlib.metadata.distributions(), key=lambda d: d.metadata["Name"].lower()
-        )
+        for dist in sorted(importlib.metadata.distributions(), key=lambda d: d.metadata["Name"].lower())
     ]
-    return HttpResponse(
-        json.dumps(installed_packages, indent=4), content_type="text/plain"
-    )
+    return HttpResponse(json.dumps(installed_packages, indent=4), content_type="text/plain")
 
 
 urlpatterns = [
@@ -187,9 +176,7 @@ if settings.DEBUG:
     try:
         import debug_toolbar
 
-        urlpatterns = [
-            re_path(r"^__debug__/", include(debug_toolbar.urls))
-        ] + urlpatterns
+        urlpatterns = [re_path(r"^__debug__/", include(debug_toolbar.urls))] + urlpatterns
     except ImportError:
         pass
 else:

@@ -31,3 +31,23 @@ dependencies = [
     "python-dotenv>=1.0.0",
     "arrow>=1.4.0",
 ]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.14.11",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "C4", "SIM"]
+ignore = ["E501", "UP031", "B904", "B011", "SIM108", "SIM113", "SIM115", "E402", "B007"]
+
+[tool.ruff.lint.per-file-ignores]
+"config/settings.py" = ["F401"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"

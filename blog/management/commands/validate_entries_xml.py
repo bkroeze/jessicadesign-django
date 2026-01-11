@@ -1,5 +1,7 @@
-from django.core.management.base import BaseCommand
 from xml.etree import ElementTree
+
+from django.core.management.base import BaseCommand
+
 from blog.models import Entry
 
 

@@ -1,9 +1,10 @@
+import datetime
+import re
+from xml.etree import ElementTree
+
 from django import template
 from django.utils.html import conditional_escape
 from django.utils.safestring import mark_safe
-from xml.etree import ElementTree
-import re
-import datetime
 
 register = template.Library()
 entry_stripper = re.compile("^<entry>(.*?)</entry>$", re.DOTALL)
@@ -14,7 +15,7 @@ def xhtml(xhtml):
     return XhtmlString(xhtml, contains_markup=True)
 
 
-class XhtmlString(object):
+class XhtmlString:
     def __init__(self, value, contains_markup=False):
         if isinstance(value, XhtmlString):
             self.et = value.et
@@ -68,9 +69,7 @@ def remove_context_paragraph(xhtml):
     if p is None:
         return x
     xhtml = ElementTree.tostring(p, "unicode")
-    if xhtml.startswith("<p><em>My answer to") or xhtml.startswith(
-        '<p class="context">'
-    ):
+    if xhtml.startswith("<p><em>My answer to") or xhtml.startswith('<p class="context">'):
         x.et.remove(p)
     return x
 
@@ -219,7 +218,7 @@ def do_typography_string(s):
     return s
 
 
-NUMBERS = "zero one two three four five six seven eight nine".split()
+NUMBERS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
 number_re = re.compile(r"\d+")
 
 
@@ -242,9 +241,9 @@ chunks = (
 @register.filter
 def text_ago(d):
     """Returns 'One day' or 'Three minutes' etc - similar to time_since"""
-    delta = datetime.datetime.utcnow().replace(tzinfo=datetime.timezone.utc) - d
+    delta = datetime.datetime.utcnow().replace(tzinfo=datetime.UTC) - d
     since_seconds = (24 * 60 * 60 * delta.days) + delta.seconds
-    for i, (seconds, name) in enumerate(chunks):
+    for _i, (seconds, name) in enumerate(chunks):
         count = since_seconds // seconds
         if count != 0:
             break

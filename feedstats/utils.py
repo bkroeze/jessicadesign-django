@@ -1,7 +1,8 @@
-from functools import wraps
-from .models import SubscriberCount
 import datetime
 import re
+from functools import wraps
+
+from .models import SubscriberCount
 
 subscribers_re = re.compile(r"(\d+) subscribers")
 

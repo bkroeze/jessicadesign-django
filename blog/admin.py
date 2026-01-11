@@ -5,13 +5,19 @@ from django.contrib import admin
 from django.db.models import F
 from django.db.models.functions import Length
 
+try:
+    from django.contrib.postgres.search import SearchQuery, SearchRank
+except ImportError:
+    SearchQuery = None  # noqa: N816
+    SearchRank = None  # noqa: N816
+
 from .models import (
     Comment,
     Entry,
     Page,
     Photo,
-    PhotoTag,
     Photoset,
+    PhotoTag,
     PreviousTagName,
     Review,
     Series,
@@ -36,11 +42,11 @@ class BaseAdmin(admin.ModelAdmin):
     def get_search_results(self, request, queryset, search_term):
         if not search_term:
             return super().get_search_results(request, queryset, search_term)
+        if SearchQuery is None or SearchRank is None:
+            return super().get_search_results(request, queryset, search_term)
         query = SearchQuery(search_term, search_type="websearch")
         rank = SearchRank(F("search_document"), query)
-        queryset = (
-            queryset.annotate(rank=rank).filter(search_document=query).order_by("-rank")
-        )
+        queryset = queryset.annotate(rank=rank).filter(search_document=query).order_by("-rank")
         return queryset, False
 
 
@@ -79,9 +85,7 @@ class TagAdmin(admin.ModelAdmin):
         search_term = search_term.strip()
         if search_term:
             return (
-                queryset.filter(tag__istartswith=search_term)
-                .annotate(tag_length=Length("tag"))
-                .order_by("tag_length"),
+                queryset.filter(tag__istartswith=search_term).annotate(tag_length=Length("tag")).order_by("tag_length"),
                 False,
             )
         else:
@@ -165,6 +169,4 @@ admin.site.register(
 )
 
 
-admin.site.register(
-    PreviousTagName, raw_id_fields=("tag",), list_display=("previous_name", "tag")
-)
+admin.site.register(PreviousTagName, raw_id_fields=("tag",), list_display=("previous_name", "tag"))

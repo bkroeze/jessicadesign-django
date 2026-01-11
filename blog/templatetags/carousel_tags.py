@@ -1,6 +1,8 @@
-from django import template
-from blog.models import Photoset, Photo
 from logging import getLogger
+
+from django import template
+
+from blog.models import Photoset
 
 register = template.Library()
 

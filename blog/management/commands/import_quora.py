@@ -1,17 +1,18 @@
+import datetime
+import random
+
+import requests
+from BeautifulSoup import BeautifulSoup as Soup
+from dateutil import parser
 from django.core.management.base import BaseCommand
-from datetime import timezone
 from django.db import transaction
+from django.utils.html import escape
+from django.utils.text import slugify
+
 from blog.models import (
     Entry,
     Tag,
 )
-from BeautifulSoup import BeautifulSoup as Soup
-import requests
-from django.utils.html import escape
-from django.utils.text import slugify
-from dateutil import parser
-import datetime
-import random
 
 
 class Command(BaseCommand):
@@ -25,26 +26,20 @@ class Command(BaseCommand):
         data_url = kwargs["json_url"]
         topic_csv_url = kwargs["topic_csv_url"]
         lines = requests.get(topic_csv_url).content.split("\n")
-        quora_to_tag = {
-            line.split("\t")[0]: line.split("\t")[-1].strip()
-            for line in lines
-            if line.strip()
-        }
+        quora_to_tag = {line.split("\t")[0]: line.split("\t")[-1].strip() for line in lines if line.strip()}
         posts = requests.get(data_url).json()
         with transaction.atomic():
             quora = Tag.objects.get_or_create(tag="quora")[0]
         for post in posts:
             question = post["originalQuestion"] or post["question"]
-            url = "https://www.quora.com" + (
-                post["originalQuestionUrl"] or post["href"]
-            )
+            url = "https://www.quora.com" + (post["originalQuestionUrl"] or post["href"])
             if question.endswith("Remove Banner"):
                 question = question.replace("Remove Banner", "")
             answer = clean_answer(post["answer"])
             date = datetime.datetime.combine(
                 parser.parse(post["meta"].replace("Added ", "")).date(),
                 datetime.time(random.randint(9, 18), random.randint(0, 59)),
-            ).replace(tzinfo=timezone.utc)
+            ).replace(tzinfo=datetime.UTC)
             truncated_question = question
             if len(truncated_question) > 250:
                 truncated_question = truncated_question[:250] + "..."

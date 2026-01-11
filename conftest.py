@@ -1,6 +1,7 @@
-import pytest
 import os
+
 import django
+import pytest
 from django.conf import settings
 from django.test import Client
 
