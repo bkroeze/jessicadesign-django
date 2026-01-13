@@ -2,7 +2,7 @@ from logging import getLogger
 
 from django import template
 
-from blog.models import Photoset
+from blog.photoset_sync import sync_show_photoset
 
 register = template.Library()
 
@@ -16,21 +16,11 @@ def carousel(photoset):
 
 @register.inclusion_tag("includes/carousel.html")
 def show_carousel(show):
-    images = show.images.all()
-    photoset = Photoset.objects.filter(slug=show.slug).first()
-    if not images:
-        return {"photoset": None}
-
+    photoset, result = sync_show_photoset(show)
     if not photoset:
-        photoset = Photoset.objects.create(
-            title=show.title,
-            description=show.description,
-            primary=images.first(),
-            slug=show.slug,
-        )
-        photoset.photos.set(images)
-        photoset.save()
+        return {"photoset": None}
+    if result.created:
         logger.info(f"Created photoset for show {show.title}")
-    else:
-        logger.debug(f"Photoset for show {show.title} already exists")
+    elif result.updated or result.primary_updated:
+        logger.info(f"Refreshed photoset for show {show.title}")
     return {"photoset": photoset}

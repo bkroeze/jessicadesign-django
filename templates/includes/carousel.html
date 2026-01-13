@@ -137,6 +137,8 @@
 
 <script>
 $(document).ready(function() {
+  const initialPhotoIndex = parseInt($('.carousel-container').data('initial-photo-index'), 10);
+  const initialIndex = Number.isNaN(initialPhotoIndex) ? 0 : initialPhotoIndex;
   let currentSlide = 0;
   let itemsPerSlide = 1; // Default for mobile
   const $slidesWrapper = $('.carousel-slides-wrapper');
@@ -178,6 +180,10 @@ $(document).ready(function() {
       }
     }
     
+    if (currentSlide === 0 && initialIndex > 0) {
+      currentSlide = Math.floor(initialIndex / itemsPerSlide);
+    }
+
     showSlide(currentSlide);
     
     // Hide nav buttons if only one slide
@@ -227,11 +233,19 @@ $(document).ready(function() {
 
   // Handle image clicks to show in modal
   $('.image-wrapper.clickable').on('click', function() {
-    const imageTitle = $(this).data('title');
+    const photoSlug = $(this).data('photo-slug');
+
+    const isShowPage = !!document.querySelector('body.show');
+    if (isShowPage && photoSlug) {
+      const url = new URL(window.location.href);
+      url.searchParams.set('photo', photoSlug);
+      window.location.href = url.toString();
+      return;
+    }
+
     const imageSrc = $(this).find('img').attr('src');
     const showName = $(this).data('show-name');
     const showUrl = $(this).data('show-url');
-    const photoSlug = $(this).data('photo-slug');
     
     // Populate modal
     $('#photo-modal img').attr('src', imageSrc);
@@ -252,7 +266,7 @@ $(document).ready(function() {
 
 </script>
 
-<div class="carousel-container">
+<div class="carousel-container" {% if selected_photo_index is not None %}data-initial-photo-index="{{ selected_photo_index }}"{% endif %}>
   <button id="carousel-prev" class="ui circular icon button carousel-nav left">
     <i class="left chevron icon"></i>
   </button>

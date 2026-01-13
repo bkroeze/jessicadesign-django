@@ -1,7 +1,10 @@
 {% extends "site_detail_page.html" %}
 {% load blog_tags %}
 {% load carousel_tags %}
+{% load pictures %}
 {% block title %}{{ show.title }} - Jessica Kroeze{% endblock %}
+
+{% block body_class %} class="smallhead show"{% endblock %}
 
 {% block extrahead %}
 <meta property="og:type" content="article" />
@@ -50,6 +53,29 @@
     {% if show.images.exists %}
     <div class="ui divider"></div>
     <h3 class="ui header">Images</h3>
+
+    {% if selected_photo and selected_photo.image %}
+    <div class="ui segment">
+        {% picture selected_photo.image img_alt=selected_photo.title picture_class="ui fluid image" %}
+
+        {% if selected_photo.title %}
+        <h3 class="ui header">{{ selected_photo.title }}</h3>
+        {% endif %}
+
+        {% if selected_photo.description %}
+        <div class="description">{{ selected_photo.description }}</div>
+        {% endif %}
+
+        {% if selected_photo.photo_tags.exists %}
+        <div class="ui labels">
+            {% for tag in selected_photo.photo_tags.all %}
+            <a class="ui label" href="{{ tag.get_absolute_url }}">{{ tag.name }}</a>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
     {% show_carousel show %}
     {% endif %}
     

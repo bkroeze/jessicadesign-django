@@ -2,7 +2,8 @@ import datetime
 
 import pytest
 
-from blog.models import Show, Tag
+from blog.models import Photo, Photoset, Show, Tag
+from blog.photoset_sync import sync_show_photoset
 from blog.templatetags.entry_tags import do_typography_string
 
 from .factories import EntryFactory, ShowFactory, TheatreFactory
@@ -122,6 +123,66 @@ class TestShowSorting:
         assert response.status_code == 200
         content = response.content.decode()
         assert "Alpha Show" in content
+
+    def test_show_detail_accepts_photo_querystring_from_its_images(self, client):
+        self.show_alpha.description = "desc"
+        self.show_alpha.save()
+
+        photo = Photo.objects.create(title="A photo", slug="a-photo")
+        self.show_alpha.images.add(photo)
+
+        response = client.get(f"{self.show_alpha.get_absolute_url()}?photo={photo.slug}")
+        assert response.status_code == 200
+        assert response.context["selected_photo"].id == photo.id
+        assert response.context["selected_photo_index"] == 0
+
+    def test_sync_show_photoset_updates_when_show_images_change(self):
+        show = Show.objects.get(slug="alpha-show")
+
+        p1 = Photo.objects.create(title="P1", slug="p1")
+        p2 = Photo.objects.create(title="P2", slug="p2")
+        show.images.add(p1)
+
+        photoset, result = sync_show_photoset(show)
+        assert photoset is not None
+        assert result.created
+        assert photoset.slug == show.slug
+        assert list(photoset.photos.order_by("id")) == [p1]
+        assert photoset.primary_id == p1.id
+
+        show.images.add(p2)
+        photoset2, result2 = sync_show_photoset(show)
+        assert photoset2.id == photoset.id
+        assert result2.updated
+        assert set(photoset2.photos.values_list("id", flat=True)) == {p1.id, p2.id}
+
+    def test_sync_show_photoset_updates_primary_when_removed(self):
+        show = Show.objects.get(slug="beta-show")
+
+        p1 = Photo.objects.create(title="P1b", slug="p1b")
+        p2 = Photo.objects.create(title="P2b", slug="p2b")
+        show.images.add(p1, p2)
+
+        photoset, _ = sync_show_photoset(show)
+        assert photoset is not None
+        assert photoset.primary_id == p1.id
+
+        show.images.remove(p1)
+        photoset2, result2 = sync_show_photoset(show)
+        assert photoset2 is not None
+        assert result2.primary_updated
+        assert photoset2.primary_id == p2.id
+
+    def test_rebuild_show_photosets_management_command(self):
+        from django.core.management import call_command
+
+        show = Show.objects.get(slug="gamma-show")
+        p1 = Photo.objects.create(title="P1c", slug="p1c")
+        show.images.add(p1)
+
+        Photoset.objects.filter(slug=show.slug).delete()
+        call_command("rebuild_show_photosets", show_slug=show.slug)
+        assert Photoset.objects.filter(slug=show.slug).exists()
 
     def test_theatre_shows_sorted_by_date(self, client):
         response = client.get(self.theatre.get_absolute_url())

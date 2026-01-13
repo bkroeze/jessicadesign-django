@@ -878,12 +878,30 @@ def show_detail(request, slug):
     show = get_object_or_404(Show, slug=slug, is_draft=False)
     reviews = show.get_reviews().filter(is_draft=False)
 
+    selected_photo = None
+    selected_photo_index = None
+    photo_slug = request.GET.get("photo")
+    if photo_slug:
+        try:
+            selected_photo = show.images.get(slug=photo_slug)
+        except Photo.DoesNotExist:
+            selected_photo = None
+
+        if selected_photo:
+            image_ids = list(show.images.values_list("id", flat=True))
+            try:
+                selected_photo_index = image_ids.index(selected_photo.id)
+            except ValueError:
+                selected_photo_index = None
+
     response = render(
         request,
         "show.html",
         {
             "show": show,
             "reviews": reviews,
+            "selected_photo": selected_photo,
+            "selected_photo_index": selected_photo_index,
         },
     )
     response["Cache-Control"] = "s-maxage=200"
