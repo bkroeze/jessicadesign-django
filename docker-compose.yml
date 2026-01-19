@@ -1,11 +1,9 @@
-version: '3.8'
-
 services:
   web:
     build: .
     container_name: jessicadesign-django
     ports:
-      - "8076:8000"
+      - 8076:8000
     environment:
       - DJANGO_DEBUG=False
       - STAGING=True
@@ -24,14 +22,17 @@ services:
       # and mounting it separately: ./media:/app/media
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/"]
+      test:
+        - CMD
+        - curl
+        - -f
+        - http://localhost:8000/
       interval: 30s
       timeout: 10s
       retries: 3
       start_period: 40s
     networks:
       - jessicadesign-network
-
 networks:
   jessicadesign-network:
     driver: bridge
