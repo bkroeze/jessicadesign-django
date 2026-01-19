@@ -4,6 +4,7 @@ import logging
 import os
 
 from django.conf import settings
+from django.conf.urls.static import static
 from django.contrib import admin
 from django.http import (
     HttpResponse,
@@ -25,12 +26,18 @@ logger = logging.getLogger("blog")
 
 
 def wellknown_webfinger(request):
-    remote_url = "https://fedi.jessicadesign.art/.well-known/webfinger?" + request.META["QUERY_STRING"]
+    remote_url = (
+        "https://fedi.jessicadesign.art/.well-known/webfinger?"
+        + request.META["QUERY_STRING"]
+    )
     return proxy_view(request, remote_url)
 
 
 def wellknown_hostmeta(request):
-    remote_url = "https://fedi.jessicadesign.art/.well-known/host-meta?" + request.META["QUERY_STRING"]
+    remote_url = (
+        "https://fedi.jessicadesign.art/.well-known/host-meta?"
+        + request.META["QUERY_STRING"]
+    )
     return proxy_view(request, remote_url)
 
 
@@ -48,11 +55,6 @@ def projects_redirect(request):
 
 
 FAVICON = open(os.path.join(settings.BASE_DIR, "static/favicon.ico"), "rb").read()
-
-
-def static_redirect(request):
-    logger.info("Static redirect")
-    return HttpResponsePermanentRedirect("http://static.jessicadesign.art%s" % request.get_full_path())
 
 
 def tag_redirect(request, tag):
@@ -95,9 +97,13 @@ def favicon_ico(request):
 def versions(request):
     installed_packages = [
         (dist.metadata["Name"], dist.version)
-        for dist in sorted(importlib.metadata.distributions(), key=lambda d: d.metadata["Name"].lower())
+        for dist in sorted(
+            importlib.metadata.distributions(), key=lambda d: d.metadata["Name"].lower()
+        )
     ]
-    return HttpResponse(json.dumps(installed_packages, indent=4), content_type="text/plain")
+    return HttpResponse(
+        json.dumps(installed_packages, indent=4), content_type="text/plain"
+    )
 
 
 urlpatterns = [
@@ -160,31 +166,24 @@ urlpatterns = [
     path("tags-autocomplete/", tag_views.tags_autocomplete),
 ]
 
+logger.info(f"STATIC_URL: {settings.STATIC_URL}")
+logger.info(f"STATIC_ROOT: {settings.STATIC_ROOT}")
+logger.info(f"MEDIA_URL: {settings.MEDIA_URL}")
+logger.info(f"MEDIA_ROOT: {settings.MEDIA_ROOT}")
+
+urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
+urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
 if settings.DEBUG:
-    # In development, serve static files locally
-    from django.conf.urls.static import static
-
-    logger.info(f"STATIC_URL: {settings.STATIC_URL}")
-    logger.info(f"STATIC_ROOT: {settings.STATIC_ROOT}")
-    logger.info(f"MEDIA_URL: {settings.MEDIA_URL}")
-    logger.info(f"MEDIA_ROOT: {settings.MEDIA_ROOT}")
-
-    urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
-
     # Add debug toolbar if available
     try:
         import debug_toolbar
 
-        urlpatterns = [re_path(r"^__debug__/", include(debug_toolbar.urls))] + urlpatterns
+        urlpatterns = [
+            re_path(r"^__debug__/", include(debug_toolbar.urls))
+        ] + urlpatterns
     except ImportError:
         pass
-else:
-    logger.info("In production, redirecting to external static server")
-    # In production, redirect to external static server
-    urlpatterns += [
-        re_path(r"^static/", static_redirect),
-    ]
 
 if get_settings().USE_PLACEHOLDERS:
     logger.info("Using placeholders")
