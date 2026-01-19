@@ -1,5 +1,4 @@
 import os
-
 import dj_database_url
 from dotenv import load_dotenv
 
@@ -18,16 +17,23 @@ BASE_DIR = os.path.dirname(os.path.dirname(__file__))
 SECRET_KEY = os.environ.get("DJANGO_SECRET") or "dev-secret-s(p7%ue-l6r^&@y63p*ix*1"
 SCREENSHOT_SECRET = os.environ.get("SCREENSHOT_SECRET") or ""
 
+# Helpers
+def env_bool(name: str, default: bool = False) -> bool:
+    value = os.environ.get(name)
+    if value is None:
+        return default
+    return value.strip().lower() in {"1", "true", "yes", "on"}
+
 # CSRF trusted origins
 CSRF_TRUSTED_ORIGINS = []
 if os.environ.get("CSRF_TRUSTED_ORIGINS"):
     CSRF_TRUSTED_ORIGINS = os.environ["CSRF_TRUSTED_ORIGINS"].split(",")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = bool(os.environ.get("DJANGO_DEBUG"))
+DEBUG = env_bool("DJANGO_DEBUG")
 INTERNAL_IPS = ("127.0.0.1",)
 
-STAGING = bool(os.environ.get("STAGING"))
+STAGING = env_bool("STAGING")
 
 # Django SQL Dashboard
 DASHBOARD_ROW_LIMIT = 200
@@ -44,7 +50,7 @@ SECURE_CROSS_ORIGIN_OPENER_POLICY = False
 if os.environ.get("SESSION_COOKIE_DOMAIN"):
     SESSION_COOKIE_DOMAIN = os.environ["SESSION_COOKIE_DOMAIN"]
 if os.environ.get("SESSION_COOKIE_SECURE"):
-    SESSION_COOKIE_SECURE = True
+    SESSION_COOKIE_SECURE = env_bool("SESSION_COOKIE_SECURE")
 
 # Application definition
 
@@ -167,7 +173,10 @@ BASE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 STATIC_ROOT = os.path.join(BASE_DIR, "staticfiles")
 STATIC_URL = "/static/"
 
-STATICFILES_DIRS = (os.path.join(BASE_DIR, "static/"),)
+STATICFILES_DIRS = (
+    os.path.join(BASE_DIR, "static/"),
+    ("photos", os.path.join(BASE_DIR, "photos")),
+)
 
 # Media files (user-uploaded content)
 MEDIA_ROOT = BASE_DIR
@@ -178,23 +187,23 @@ MEDIA_URL = "/"
 STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
 
 # Production-specific security settings
-if not DEBUG:
-    SECURE_BROWSER_XSS_FILTER = True
-    SECURE_CONTENT_TYPE_NOSNIFF = True
-    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
-    SECURE_HSTS_SECONDS = 31536000
-    SECURE_REDIRECT_EXEMPT = []
-    SECURE_SSL_REDIRECT = False
-    SESSION_COOKIE_SECURE = bool(os.environ.get("SESSION_COOKIE_SECURE", False))
-    CSRF_COOKIE_SECURE = bool(os.environ.get("CSRF_COOKIE_SECURE", False))
-    X_FRAME_OPTIONS = "DENY"
+# if not DEBUG:
+#     SECURE_BROWSER_XSS_FILTER = True
+#     SECURE_CONTENT_TYPE_NOSNIFF = True
+#     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+#     SECURE_HSTS_SECONDS = 31536000
+#     SECURE_REDIRECT_EXEMPT = []
+#     SECURE_SSL_REDIRECT = False
+#     SESSION_COOKIE_SECURE = bool(os.environ.get("SESSION_COOKIE_SECURE", False))
+#     CSRF_COOKIE_SECURE = bool(os.environ.get("CSRF_COOKIE_SECURE", False))
+#     X_FRAME_OPTIONS = "DENY"
 
-    production_hosts = ["jd.barnlab.dev", "mountain.local", "localhost", "127.0.0.1"]
-    if os.environ.get("ALLOWED_HOSTS"):
-        production_hosts.extend(os.environ["ALLOWED_HOSTS"].split(","))
-    ALLOWED_HOSTS = production_hosts
-else:
-    ALLOWED_HOSTS = ["*"]
+#     production_hosts = ["jd.barnlab.dev", "mountain.local", "localhost", "127.0.0.1"]
+#     if os.environ.get("ALLOWED_HOSTS"):
+#         production_hosts.extend(os.environ["ALLOWED_HOSTS"].split(","))
+#     ALLOWED_HOSTS = production_hosts
+# else:
+#     ALLOWED_HOSTS = ["*"]
 
 
 # urls.W002
@@ -259,4 +268,12 @@ PICTURES = {
     "USE_PLACEHOLDERS": False,
     "QUEUE_NAME": "pictures",
     "PROCESSOR": "pictures.tasks.process_picture",
+}
+
+# Django Tasks configuration for django-pictures
+TASKS = {
+    "default": {
+        "BACKEND": "django.tasks.backends.immediate.ImmediateBackend",
+        "QUEUES": ["pictures"],
+    }
 }
