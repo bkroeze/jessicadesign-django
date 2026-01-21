@@ -6,6 +6,7 @@ import os
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
+from django.contrib.staticfiles.urls import staticfiles_urlpatterns
 from django.http import (
     HttpResponse,
     HttpResponsePermanentRedirect,
@@ -13,6 +14,7 @@ from django.http import (
 )
 from django.urls import include, path, re_path
 from django.views.decorators.cache import never_cache
+from django.views.static import serve as static_serve
 from pictures.conf import get_settings
 from proxy.views import proxy_view
 
@@ -166,6 +168,14 @@ urlpatterns = [
     path("tags-autocomplete/", tag_views.tags_autocomplete),
 ]
 
+urlpatterns += [
+    re_path(
+        r"^photos/(?P<path>.*)$",
+        static_serve,
+        {"document_root": os.path.join(settings.MEDIA_ROOT, "photos")},
+    ),
+]
+
 logger.info(f"STATIC_URL: {settings.STATIC_URL}")
 logger.info(f"STATIC_ROOT: {settings.STATIC_ROOT}")
 logger.info(f"MEDIA_URL: {settings.MEDIA_URL}")
@@ -173,6 +183,7 @@ logger.info(f"MEDIA_ROOT: {settings.MEDIA_ROOT}")
 
 urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+urlpatterns += staticfiles_urlpatterns()
 
 if settings.DEBUG:
     # Add debug toolbar if available

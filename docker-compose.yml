@@ -8,8 +8,8 @@ services:
       - DJANGO_DEBUG=False
       - STAGING=True
       - DJANGO_SECRET=${DJANGO_SECRET:-default-secret-change-in-production}
-      - CSRF_TRUSTED_ORIGINS=${CSRF_TRUSTED_ORIGINS:-http://jd.barnlab.dev,https://jd.barnlab.dev}
-      - SESSION_COOKIE_DOMAIN=${SESSION_COOKIE_DOMAIN:-jd.barnlab.dev}
+      - CSRF_TRUSTED_ORIGINS=${CSRF_TRUSTED_ORIGINS:-https://jd.misteragent.dev,https://jd.barnlab.dev}
+      - SESSION_COOKIE_DOMAIN=${SESSION_COOKIE_DOMAIN:-jd.misteragent.dev}
       - SESSION_COOKIE_SECURE=${SESSION_COOKIE_SECURE:-True}
       - DATABASE_URL=${DATABASE_URL:-}
     volumes:

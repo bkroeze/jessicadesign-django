@@ -1,4 +1,5 @@
 import os
+
 import dj_database_url
 from dotenv import load_dotenv
 
@@ -27,7 +28,11 @@ def env_bool(name: str, default: bool = False) -> bool:
 # CSRF trusted origins
 CSRF_TRUSTED_ORIGINS = []
 if os.environ.get("CSRF_TRUSTED_ORIGINS"):
-    CSRF_TRUSTED_ORIGINS = os.environ["CSRF_TRUSTED_ORIGINS"].split(",")
+    CSRF_TRUSTED_ORIGINS = [
+        origin.strip()
+        for origin in os.environ["CSRF_TRUSTED_ORIGINS"].split(",")
+        if origin.strip()
+    ]
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = env_bool("DJANGO_DEBUG")
@@ -51,6 +56,8 @@ if os.environ.get("SESSION_COOKIE_DOMAIN"):
     SESSION_COOKIE_DOMAIN = os.environ["SESSION_COOKIE_DOMAIN"]
 if os.environ.get("SESSION_COOKIE_SECURE"):
     SESSION_COOKIE_SECURE = env_bool("SESSION_COOKIE_SECURE")
+if os.environ.get("CSRF_COOKIE_SECURE"):
+    CSRF_COOKIE_SECURE = env_bool("CSRF_COOKIE_SECURE")
 
 # Application definition
 
@@ -162,6 +169,7 @@ if "DISABLE_AUTOCOMMIT" in os.environ:
 
 # Honor the 'X-Forwarded-Proto' header for request.is_secure()
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+USE_X_FORWARDED_HOST = True
 
 # Allow all host headers
 ALLOWED_HOSTS = ["*"]

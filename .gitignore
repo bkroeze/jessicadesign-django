@@ -7,6 +7,8 @@ wheels/
 *.egg-info
 node_modules/
 *~
+
+# DB
 jessicadesign.db
 
 # Virtual environments
