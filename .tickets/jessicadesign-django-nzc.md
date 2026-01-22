@@ -1,6 +1,6 @@
 ---
 id: jessicadesign-django-nzc
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-01-04T15:48:16.502014426-08:00

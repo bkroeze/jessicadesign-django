@@ -1,6 +1,6 @@
 ---
 id: jessicadesign-django-0oh
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-01-04T15:49:22.586833793-08:00

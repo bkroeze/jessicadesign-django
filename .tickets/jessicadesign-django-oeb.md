@@ -1,6 +1,6 @@
 ---
 id: jessicadesign-django-oeb
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-01-04T15:48:27.235261649-08:00

@@ -1,6 +1,6 @@
 ---
 id: jessicadesign-django-fc3
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-01-04T15:48:07.895222721-08:00
