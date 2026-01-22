@@ -1008,12 +1008,16 @@ def load_shows(request):
 
         shows = shows.annotate(desc_len=Length("description")).order_by("desc_len")
 
+    # Check if we're in "add photo to show" mode
+    photo_id = request.GET.get("photo_id", None)
+
     return render(
         request,
         "_shows_list.html",
         {
             "shows": shows,
             "sort_by": sort_by,
+            "photo_id": photo_id,
         },
     )
 
@@ -1063,7 +1067,7 @@ def load_photos(request):
 
 @never_cache
 @staff_member_required
-def show_detail(request, show_id):
+def show_detail_htmx(request, show_id):
     """HTMX endpoint to show detail pane for selected show."""
     show = get_object_or_404(Show, pk=show_id)
     # Get the current photo_sort_by for preserving across interactions
@@ -1082,7 +1086,7 @@ def show_detail(request, show_id):
 
 @never_cache
 @staff_member_required
-def photo_detail(request, photo_id):
+def photo_detail_htmx(request, photo_id):
     """HTMX endpoint to show detail pane for selected photo."""
     photo = get_object_or_404(Photo, pk=photo_id)
     return render(
