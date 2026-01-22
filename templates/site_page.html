@@ -116,6 +116,10 @@
                         {% endfor %}
                     </div>
                 </div>
+                {% if user.is_staff %}
+                <a class="item" href="/admin/">Admin</a>
+                <a class="item" href="/manage/photos/">Photo Admin</a>
+                {% endif %}
                 {% endif %}
                 <div class="right item">
                     <form action="/search/" method="GET">
