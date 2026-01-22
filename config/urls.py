@@ -174,7 +174,7 @@ urlpatterns = [
     ),
     path(
         "manage/photos/photo/<int:photo_id>/",
-        blog_views.photo_detail,
+        blog_views.photo_detail_htmx,
         name="photo_detail",
     ),
     path(
@@ -184,7 +184,7 @@ urlpatterns = [
     ),
     path(
         "manage/photos/show/<int:show_id>/update/",
-        blog_views.save_show_detail_htmx,
+        blog_views.save_show_detail,
         name="save_show_detail",
     ),
     path(
