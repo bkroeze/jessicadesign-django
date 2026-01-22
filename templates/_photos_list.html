@@ -7,7 +7,7 @@
   </div>
   {% for photo in photos %}
     <div class="item photo-item" style="display: flex; align-items: center; justify-content: space-between;" data-title="{{ photo.title|default:"Untitled"|lower }}">
-      <div style="display: flex; align-items: center; flex: 1; min-width: 0;">
+      <a href="#" hx-get="/manage/photos/photo/{{ photo.id }}/" hx-target="#detail-pane" hx-swap="innerHTML" style="display: flex; align-items: center; flex: 1; min-width: 0; text-decoration: none; color: inherit;">
         {% if photo.image %}
           <img src="{{ photo.image.url|default:'' }}" alt="{{ photo.title }}" style="width: 40px; height: 40px; object-fit: cover; margin-right: 10px;" loading="lazy">
         {% else %}
@@ -24,7 +24,7 @@
             {{ photo.title|default:"Untitled" }}
           {% endif %}
         </div>
-      </div>
+      </a>
       {% if show_id %}
         <div style="display: flex; gap: 5px;">
             {% if photo.id in show_photo_ids %}

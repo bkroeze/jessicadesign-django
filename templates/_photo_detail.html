@@ -76,7 +76,11 @@
     <button type="button" class="ui button" onclick="resetDetailPane()">
       <i class="delete icon"></i> Close
     </button>
+    <button type="button" class="ui button" id="add-to-show-btn" onclick="toggleShowSelection()">
+      <i class="add icon"></i> Add to show
+    </button>
   </div>
+  <input type="hidden" id="selecting-show-mode" value="false">
 </form>
 
 <div class="ui error message" style="display: none;" id="save-error-message">
@@ -98,7 +102,52 @@ function showSaveError() {
   }, 3000);
 }
 
+function toggleShowSelection() {
+  const button = document.getElementById('add-to-show-btn');
+  const selectingMode = document.getElementById('selecting-show-mode').value === 'true';
+
+  if (!selectingMode) {
+    // Enter show selection mode
+    button.innerHTML = '<i class="list icon"></i> Select show';
+    button.classList.add('active', 'primary');
+    document.getElementById('selecting-show-mode').value = 'true';
+
+    // Reload shows list with photo_id parameter
+    htmx.ajax('GET', `/manage/photos/shows/?photo_id={{ photo.id }}`, {target: '#shows-column', swap: 'innerHTML'});
+  } else {
+    // Exit show selection mode
+    button.innerHTML = '<i class="add icon"></i> Add to show';
+    button.classList.remove('active', 'primary');
+    document.getElementById('selecting-show-mode').value = 'false';
+
+    // Reset shows list to default
+    htmx.ajax('GET', '/manage/photos/shows/?sort_by=name', {target: '#shows-column', swap: 'innerHTML'});
+  }
+}
+
+// Listen for HTMX event when show is selected
+document.body.addEventListener('htmx:afterSwap', function(evt) {
+  if (evt.target.id === 'detail-pane' && document.getElementById('selecting-show-mode')?.value === 'true') {
+    // Check if the swap was from adding photo to show
+    if (evt.detail.xhr.responseText.includes('Changes saved successfully')) {
+      // Reset to "Add to show" mode
+      const button = document.getElementById('add-to-show-btn');
+      button.innerHTML = '<i class="add icon"></i> Add to show';
+      button.classList.remove('active', 'primary');
+      document.getElementById('selecting-show-mode').value = 'false';
+
+      // Reset shows list
+      htmx.ajax('GET', '/manage/photos/shows/?sort_by=name', {target: '#shows-column', swap: 'innerHTML'});
+    }
+  }
+});
+
 function resetDetailPane() {
+  // Reset show selection mode if we're in it
+  if (document.getElementById('selecting-show-mode')?.value === 'true') {
+    toggleShowSelection();
+  }
+
   document.getElementById('detail-pane').innerHTML = `
     <div class="ui info message">
       <div class="header">Welcome to Photo Management</div>
