@@ -1,5 +1,5 @@
 {% extends "item_base.html" %}
-
+{% load static %}
 {% block title %}Manage Photos{% endblock %}
 
 {% block item_content %}
@@ -39,6 +39,7 @@
     <div class="ui segment">
       <div class="ui dividing header">Details</div>
       <div id="detail-pane">
+        <img src="{% static "barn_lab.png" %}" alt="Barn Lab" style="width: 250px; height: 227px; margin: 10px auto; display: block;">
         <div class="ui info message">
           <div class="header">Welcome to Photo Management</div>
           <p>Click on a show or photo to view and edit details here.</p>

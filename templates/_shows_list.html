@@ -1,36 +1,25 @@
 <div class="ui vertical fluid menu" style="max-height: 600px; overflow-y: auto;">
   {% for show in shows %}
-    {% if photo_id %}
-      {# Adding photo to show mode #}
-        <form style="margin: 0; padding: 0;" 
-          hx-post="/manage/photos/show/{{ show.id }}/add/{{ photo_id }}/?photo_sort_by=created" 
-          hx-target="#photos-column" 
-          hx-swap="innerHTML"
-        >
-          {% csrf_token %}
-          {% if not show.description %}
-            <button class="show-list-item warning-item" type="submit">
-              <i class="attention icon"></i> {{ show.title }}{% if show.theatre %} — {{ show.theatre.name }}{% endif %}
-            </button>
-         {% else %}
-            <button class="show-list-item" type="submit">
-              {{ show.title }}{% if show.theatre %} — {{ show.theatre.name }}{% endif %}
-            </button>
-          {% endif %}
-        </form>
-      
+    <div class="show-list-item">
+    {% if not show.description %}
+      <button class="warning-item" href="#" hx-get="/manage/photos/show/{{ show.id }}/" hx-target="#detail-pane" hx-swap="innerHTML" hx-on::after-request="setCurrentShow('{{ show.id }}'); htmx.ajax('GET', '/manage/photos/show/{{ show.id }}/photos/?photo_sort_by=created', {target: '#photos-column', swap: 'innerHTML'}); updateAllButton();">
+        <i class="attention icon"></i> {{ show.title }}{% if show.theatre %} — {{ show.theatre.name }}{% endif %}
     {% else %}
-      {# Normal show selection mode #}
-      {% if not show.description %}
-        <button class="show-list-item warning-item" href="#" hx-get="/manage/photos/show/{{ show.id }}/" hx-target="#detail-pane" hx-swap="innerHTML" hx-on::after-request="setCurrentShow('{{ show.id }}'); htmx.ajax('GET', '/manage/photos/show/{{ show.id }}/photos/?photo_sort_by=created', {target: '#photos-column', swap: 'innerHTML'}); updateAllButton();">
-          <i class="attention icon"></i> {{ show.title }}{% if show.theatre %} — {{ show.theatre.name }}{% endif %}
-        </button>
-      {% else %}
-        <button class="show-list-item" href="#" hx-get="/manage/photos/show/{{ show.id }}/" hx-target="#detail-pane" hx-swap="innerHTML" hx-on::after-request="setCurrentShow('{{ show.id }}'); htmx.ajax('GET', '/manage/photos/show/{{ show.id }}/photos/?photo_sort_by=created', {target: '#photos-column', swap: 'innerHTML'}); updateAllButton();">
-          {{ show.title }}{% if show.theatre %} — {{ show.theatre.name }}{% endif %}
-        </button>
-      {% endif %}
+      <button class="" href="#" hx-get="/manage/photos/show/{{ show.id }}/" hx-target="#detail-pane" hx-swap="innerHTML" hx-on::after-request="setCurrentShow('{{ show.id }}'); htmx.ajax('GET', '/manage/photos/show/{{ show.id }}/photos/?photo_sort_by=created', {target: '#photos-column', swap: 'innerHTML'}); updateAllButton();">
+        {{ show.title }}{% if show.theatre %} — {{ show.theatre.name }}{% endif %}
     {% endif %}
+        {% if photo_id %}
+        <form style="margin: 0; padding: 0;" 
+            hx-post="/manage/photos/show/{{ show.id }}/add/{{ photo_id }}/?photo_sort_by=created" 
+            hx-target="#photos-column" 
+            hx-swap="innerHTML"
+          >
+            {% csrf_token %}
+            <button type="submit" class="ui button tiny rt"><i class="plus icon"></i></button>
+        </form>
+        {% endif %}
+      </button>
+    </div>
   {% empty %}
     <div class="item">No shows found.</div>
   {% endfor %}
