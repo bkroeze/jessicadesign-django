@@ -1,6 +1,12 @@
 <div class="ui vertical fluid menu" style="max-height: 600px; overflow-y: auto;">
+  <div style="padding: 8px;">
+    <div class="ui icon input" style="width: 100%;">
+      <i class="search icon"></i>
+      <input type="text" id="photos-search" placeholder="Search photos..." oninput="filterPhotos()">
+    </div>
+  </div>
   {% for photo in photos %}
-    <div class="item photo-item" style="display: flex; align-items: center; justify-content: space-between;">
+    <div class="item photo-item" style="display: flex; align-items: center; justify-content: space-between;" data-title="{{ photo.title|default:"Untitled"|lower }}">
       <div style="display: flex; align-items: center; flex: 1; min-width: 0;">
         {% if photo.image %}
           <img src="{{ photo.image.url|default:'' }}" alt="{{ photo.title }}" style="width: 40px; height: 40px; object-fit: cover; margin-right: 10px;" loading="lazy">
@@ -24,13 +30,13 @@
             {% if photo.id in show_photo_ids %}
               {# Photo is in the show - show remove button #}
               <form
-                hx-post="/manage/photos/show/{{ show_id }}/remove/{{ photo.id }}/?photo_sort_by={{ photo_sort_by }}" 
-                hx-target="#photos-column" 
+                hx-post="/manage/photos/show/{{ show_id }}/remove/{{ photo.id }}/?photo_sort_by={{ photo_sort_by }}"
+                hx-target="#photos-column"
                 hx-swap="innerHTML"
               >
                 {% csrf_token %}
-                <button 
-                  class="ui tiny basic icon button" 
+                <button
+                  class="ui tiny basic icon button"
                   type="submit"
                 >
                   <i class="remove icon" title="Remove from show"></i>
@@ -39,13 +45,13 @@
             {% else %}
               {# Photo is not in the show - show add button #}
               <form
-                hx-post="/manage/photos/show/{{ show_id }}/add/{{ photo.id }}/?photo_sort_by={{ photo_sort_by }}" 
-                hx-target="#photos-column" 
+                hx-post="/manage/photos/show/{{ show_id }}/add/{{ photo.id }}/?photo_sort_by={{ photo_sort_by }}"
+                hx-target="#photos-column"
                 hx-swap="innerHTML"
               >
                 {% csrf_token %}
-                <button 
-                  class="ui tiny basic icon button" 
+                <button
+                  class="ui tiny basic icon button"
                   type="submit"
                 >
                   <i class="add icon" title="Add to show"></i>
@@ -64,4 +70,31 @@
 .photo-item {
   padding: 8px !important;
 }
+.photo-item.hidden {
+  display: none !important;
+}
 </style>
+
+<script>
+function filterPhotos() {
+  const searchInput = document.getElementById('photos-search');
+  const searchTerm = searchInput.value.toLowerCase();
+  const photos = document.querySelectorAll('.photo-item');
+
+  photos.forEach((photo) => {
+    const title = photo.getAttribute('data-title');
+    if (title && title.includes(searchTerm)) {
+      photo.classList.remove('hidden');
+    } else {
+      photo.classList.add('hidden');
+    }
+  });
+}
+
+// Listen for HTMX event to re-apply filter after updates
+document.body.addEventListener('htmx:afterSwap', function(evt) {
+  if (evt.target.id === 'photos-column') {
+    filterPhotos();
+  }
+});
+</script>
