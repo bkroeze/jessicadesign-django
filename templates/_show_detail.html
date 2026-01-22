@@ -1,0 +1,99 @@
+{% if saved %}
+<div class="ui success message">
+  <i class="check circle icon"></i> Changes saved successfully!
+</div>
+{% else %}
+<div class="ui success message" style="display: none;" id="save-success-message">
+  <i class="check circle icon"></i> Changes saved successfully!
+</div>
+{% endif %}
+
+{% if show.description %}
+  <div class="ui message" style="border-left: 4px solid #21ba45;">
+    <i class="check circle icon"></i> This show has a description
+  </div>
+{% else %}
+  <div class="ui warning message">
+    <i class="attention icon"></i> This show is missing a description!
+  </div>
+{% endif %}
+
+<form class="ui form" hx-post="/manage/photos/show/{{ show.id }}/update/" hx-target="#detail-pane" hx-swap="innerHTML" hx-on::after-request="if (event.detail.xhrStatus === 200) { showSaveSuccess(); } else { showSaveError(); }">
+  {% csrf_token %}
+  <div class="field">
+    <label>Title</label>
+    <input type="text" name="title" value="{{ show.title }}" required>
+  </div>
+  <div class="field">
+    <label>Start Date</label>
+    <input type="date" name="start_date" value="{{ show.start_date|date:'Y-m-d' }}">
+  </div>
+  <div class="field">
+    <label>End Date</label>
+    <input type="date" name="end_date" value="{{ show.end_date|date:'Y-m-d' }}">
+  </div>
+  <div class="field">
+    <label>Description</label>
+    <textarea name="description" rows="10" placeholder="Add a description...">{{ show.description }}</textarea>
+  </div>
+  <div class="fields">
+    <button type="submit" class="ui primary button">
+      <i class="save icon"></i> Save
+    </button>
+    <button type="button" class="ui button" onclick="resetDetailPane(); resetPhotosPanel();">
+      <i class="delete icon"></i> Close
+    </button>
+  </div>
+</form>
+
+<div class="ui error message" style="display: none;" id="save-error-message">
+  <i class="exclamation triangle icon"></i> Failed to save changes. Please try again.
+</div>
+
+<div style="margin-top: 15px;" class="ui form">
+  <button class="ui button" hx-get="/manage/photos/show/{{ show.id }}/photos/?photo_sort_by={{ photo_sort_by }}" hx-target="#photos-column" hx-swap="innerHTML">
+    <i class="images icon"></i> Show all photos
+  </button>
+</div>
+
+<script>
+function showSaveSuccess() {
+  document.getElementById('save-success-message').style.display = 'block';
+  setTimeout(function() {
+    document.getElementById('save-success-message').style.display = 'none';
+  }, 3000);
+}
+
+function showSaveError() {
+  document.getElementById('save-error-message').style.display = 'block';
+  setTimeout(function() {
+    document.getElementById('save-error-message').style.display = 'none';
+  }, 3000);
+}
+
+// Listen for HTMX trigger to update photo panel when a show is selected
+document.body.addEventListener('htmx:afterSwap', function(evt) {
+  if (evt.detail.xhr.getResponseHeader('HX-Trigger') === 'update-photos-panel') {
+    // Load photos for this show
+    htmx.ajax('GET', '/manage/photos/show/{{ show.id }}/photos/?photo_sort_by={{ photo_sort_by }}', {target: '#photos-column', swap: 'innerHTML'});
+  }
+});
+
+function resetDetailPane() {
+  document.getElementById('detail-pane').innerHTML = `
+    <div class="ui info message">
+      <div class="header">Welcome to Photo Management</div>
+      <p>Click on a show or photo to view and edit details here.</p>
+      <ul>
+        <li>Click a show to see its photos and add/remove photos</li>
+        <li>Click a photo to edit its details</li>
+        <li>Use the filters on the right to find photos</li>
+      </ul>
+    </div>
+  `;
+}
+
+function resetPhotosPanel() {
+  htmx.ajax('GET', '/manage/photos/photos/?photo_sort_by=created&orphans_only=false', {target: '#photos-column', swap: 'innerHTML'});
+}
+</script>

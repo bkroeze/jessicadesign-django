@@ -94,7 +94,11 @@ def archive_item(request, year, month, day, slug):
             updates = list(obj.updates.order_by("created"))
             for update in updates:
                 update.created_str = (
-                    str(update.created.astimezone(pytz.timezone("America/Los_Angeles")).time())
+                    str(
+                        update.created.astimezone(
+                            pytz.timezone("America/Los_Angeles")
+                        ).time()
+                    )
                     .split(".")[0]
                     .rsplit(":", 1)[0]
                 )
@@ -224,7 +228,9 @@ def entry_updates(request, entry_id):
     updates = list(entry.updates.order_by("created"))
     for update in updates:
         update.created_str = (
-            str(update.created.astimezone(pytz.timezone("America/Los_Angeles")).time()).split(".")[0].rsplit(":", 1)[0]
+            str(update.created.astimezone(pytz.timezone("America/Los_Angeles")).time())
+            .split(".")[0]
+            .rsplit(":", 1)[0]
         )
     response = render(request, "entry_updates.html", {"updates": updates})
     response["Cache-Control"] = "s-maxage=10"
@@ -244,7 +250,11 @@ def entry_updates_json(request, entry_id):
                     "id": update.id,
                     "created": update.created.isoformat(),
                     "created_str": (
-                        str(update.created.astimezone(pytz.timezone("America/Los_Angeles")).time())
+                        str(
+                            update.created.astimezone(
+                                pytz.timezone("America/Los_Angeles")
+                            ).time()
+                        )
                         .split(".")[0]
                         .rsplit(":", 1)[0]
                     ),
@@ -273,10 +283,16 @@ def find_current_tags(num=5):
     last_400_tags = list(
         Tag.entry_set.through.objects.annotate(created=models.F("entry__created"))
         .values("tag__tag", "created")
-        .union(Tag.show_set.through.objects.annotate(created=models.F("show__created")).values("tag__tag", "created"))
+        .union(
+            Tag.show_set.through.objects.annotate(
+                created=models.F("show__created")
+            ).values("tag__tag", "created")
+        )
         .order_by("-created")[:400]
     )
-    counter = Counter(t["tag__tag"] for t in last_400_tags if t["tag__tag"] not in BLACKLISTED_TAGS)
+    counter = Counter(
+        t["tag__tag"] for t in last_400_tags if t["tag__tag"] not in BLACKLISTED_TAGS
+    )
     candidates = [p[0] for p in counter.most_common(30)]
     random.shuffle(candidates)
     tags = Tag.objects.in_bulk(candidates[:num], field_name="tag")
@@ -294,9 +310,15 @@ def archive_year(request, year):
     max_count = 0
     for month in range(1, 12 + 1):
         date = datetime.date(year=year, month=month, day=1)
-        entry_count = Entry.objects.filter(created__year=year, created__month=month, is_draft=False).count()
-        show_count = Show.objects.filter(created__year=year, created__month=month, is_draft=False).count()
-        photo_count = Photo.objects.filter(created__year=year, created__month=month).count()
+        entry_count = Entry.objects.filter(
+            created__year=year, created__month=month, is_draft=False
+        ).count()
+        show_count = Show.objects.filter(
+            created__year=year, created__month=month, is_draft=False
+        ).count()
+        photo_count = Photo.objects.filter(
+            created__year=year, created__month=month
+        ).count()
         month_count = entry_count + show_count + photo_count
         if month_count:
             counts = [
@@ -311,9 +333,9 @@ def archive_year(request, year):
                     "counts": counts,
                     "counts_not_0": counts_not_0,
                     "entries": list(
-                        Entry.objects.filter(created__year=year, created__month=month, is_draft=False).order_by(
-                            "created"
-                        )
+                        Entry.objects.filter(
+                            created__year=year, created__month=month, is_draft=False
+                        ).order_by("created")
                     ),
                 }
             )
@@ -343,13 +365,17 @@ def archive_month(request, year, month):
         (Photoset, "photoset", "photo set", "photo sets"),
     ):
         ids = list(
-            model.objects.filter(created__year=year, created__month=month, is_draft=False).values_list("id", flat=True)
+            model.objects.filter(
+                created__year=year, created__month=month, is_draft=False
+            ).values_list("id", flat=True)
         )
         if ids:
             items.extend(
                 [
                     {"type": type_name, "obj": obj}
-                    for obj in list(model.objects.prefetch_related("tags").in_bulk(ids).values())
+                    for obj in list(
+                        model.objects.prefetch_related("tags").in_bulk(ids).values()
+                    )
                 ]
             )
             type_counts.append(
@@ -447,8 +473,12 @@ def top_tags(request):
     """Display recent headlines for the 10 most popular tags."""
     tags = (
         Tag.objects.annotate(
-            entry_count=models.Count("entry", filter=models.Q(entry__is_draft=False), distinct=True),
-            show_count=models.Count("show", filter=models.Q(show__is_draft=False), distinct=True),
+            entry_count=models.Count(
+                "entry", filter=models.Q(entry__is_draft=False), distinct=True
+            ),
+            show_count=models.Count(
+                "show", filter=models.Q(show__is_draft=False), distinct=True
+            ),
         )
         .annotate(total=models.F("entry_count") + models.F("show_count"))
         .order_by("-total")[:10]
@@ -457,7 +487,9 @@ def top_tags(request):
         {
             "tag": tag,
             "total": tag.total,
-            "recent_entries": tag.entry_set.filter(is_draft=False).order_by("-created")[:5],
+            "recent_entries": tag.entry_set.filter(is_draft=False).order_by("-created")[
+                :5
+            ],
         }
         for tag in tags
     ]
@@ -480,7 +512,9 @@ INTERSECTION_SQL = """
 def archive_tag(request, tags, atom=False):
     from .feeds import EverythingTagged
 
-    tags_ = Tag.objects.filter(tag__in=tags.split("+")).values_list("tag", flat=True)[:3]
+    tags_ = Tag.objects.filter(tag__in=tags.split("+")).values_list("tag", flat=True)[
+        :3
+    ]
     if not tags_:
         # Try for a previous tag name
         if "+" not in tags:
@@ -514,7 +548,9 @@ def archive_tag(request, tags, atom=False):
         items.extend(
             [
                 {"type": content_type, "obj": obj}
-                for obj in list(model.objects.prefetch_related("tags").in_bulk(ids).values())
+                for obj in list(
+                    model.objects.prefetch_related("tags").in_bulk(ids).values()
+                )
             ]
         )
     if not items:
@@ -533,7 +569,9 @@ def archive_tag(request, tags, atom=False):
         raise Http404
 
     if atom:
-        response = EverythingTagged(", ".join(tags), (item["obj"] for item in page.object_list))(request)
+        response = EverythingTagged(
+            ", ".join(tags), (item["obj"] for item in page.object_list)
+        )(request)
         # Pagination in link: header
         if page.has_next():
             query_dict = request.GET.copy()
@@ -565,7 +603,9 @@ def series_index(request):
         request,
         "series_index.html",
         {
-            "all_series": Series.objects.all().annotate(num_entries=models.Count("entry")),
+            "all_series": Series.objects.all().annotate(
+                num_entries=models.Count("entry")
+            ),
         },
     )
 
@@ -578,7 +618,8 @@ def archive_series(request, slug):
         {
             "series": series,
             "items": [
-                {"type": "entry", "obj": obj} for obj in series.entry_set.order_by("created").prefetch_related("tags")
+                {"type": "entry", "obj": obj}
+                for obj in series.entry_set.order_by("created").prefetch_related("tags")
             ],
         },
     )
@@ -627,8 +668,12 @@ def write(request):
 @staff_member_required
 def tools(request):
     if request.POST.get("purge_all"):
-        cf = cloudflare.CloudFlare(email=settings.CLOUDFLARE_EMAIL, token=settings.CLOUDFLARE_TOKEN)
-        cf.zones.purge_cache.delete(settings.CLOUDFLARE_ZONE_ID, data={"purge_everything": True})
+        cf = cloudflare.CloudFlare(
+            email=settings.CLOUDFLARE_EMAIL, token=settings.CLOUDFLARE_TOKEN
+        )
+        cf.zones.purge_cache.delete(
+            settings.CLOUDFLARE_ZONE_ID, data={"purge_everything": True}
+        )
         return Redirect(request.path + "?msg=Cache+purged")
     return render(
         request,
@@ -666,7 +711,9 @@ def archive_day_redirect(request, yyyy, mm, dd):
 
 # /archive/2003/09/05/listamatic
 def archive_item_redirect(request, yyyy, mm, dd, slug):
-    return Redirect("/%s/%s/%d/%s" % (yyyy, MONTHS_3_REV_REV[int(mm)].title(), int(dd), slug))
+    return Redirect(
+        "/%s/%s/%d/%s" % (yyyy, MONTHS_3_REV_REV[int(mm)].title(), int(dd), slug)
+    )
 
 
 # For use with datasette-auth-existing-cookies
@@ -868,7 +915,9 @@ def generate_screenshot_url(
     return f"{worker_url.rstrip('/')}/?{urlencode(params, safe='')}"
 
 
-def _make_message(target_url: str, version: str, width: str, height: str, js: str, css: str) -> str:
+def _make_message(
+    target_url: str, version: str, width: str, height: str, js: str, css: str
+) -> str:
     """Message string that must exactly match the Worker implementation."""
     return f"{target_url}|{version}|{width}|{height}|{js}|{css}"
 
@@ -923,3 +972,228 @@ def theatre_detail(request, theatre_slug):
     )
     response["Cache-Control"] = "s-maxage=200"
     return response
+
+
+# ===== Photo Management Views =====
+
+
+@never_cache
+@staff_member_required
+def manage_photos(request):
+    """Main photo management page - requires staff authentication."""
+    return render(
+        request,
+        "manage_photos.html",
+        {
+            "sort_by": request.GET.get("sort_by", "name"),
+            "photo_sort_by": request.GET.get("photo_sort_by", "created"),
+            "orphans_only": request.GET.get("orphans_only", "false") == "true",
+        },
+    )
+
+
+@never_cache
+@staff_member_required
+def load_shows(request):
+    """HTMX endpoint to load shows list with sorting."""
+    sort_by = request.GET.get("sort_by", "name")
+    shows = Show.objects.all()
+
+    if sort_by == "name":
+        shows = shows.order_by("title")
+    elif sort_by == "start_date":
+        shows = shows.order_by("-start_date")
+    elif sort_by == "description_length":
+        from django.db.models.functions import Length
+
+        shows = shows.annotate(desc_len=Length("description")).order_by("desc_len")
+
+    return render(
+        request,
+        "_shows_list.html",
+        {
+            "shows": shows,
+            "sort_by": sort_by,
+        },
+    )
+
+
+@never_cache
+@staff_member_required
+def load_photos(request):
+    """HTMX endpoint to load photos list with filtering."""
+    photo_sort_by = request.GET.get("photo_sort_by", "created")
+    orphans_only = request.GET.get("orphans_only", "false") == "true"
+    show_id = request.GET.get("show_id", None)
+
+    # Get photos queryset without prefetch_related for 'shows'
+    photos = Photo.objects.all()
+
+    if orphans_only:
+        # Filter to photos with no associated shows
+        # Photos are orphans if they are not in any Show's images field
+        photos = photos.exclude(
+            id__in=Show.objects.filter(images__isnull=False).values_list(
+                "images", flat=True
+            )
+        )
+
+    if photo_sort_by == "name":
+        photos = photos.order_by("title")
+    else:  # created
+        photos = photos.order_by("-created")
+
+    return render(
+        request,
+        "_photos_list.html",
+        {
+            "photos": photos,
+            "photo_sort_by": photo_sort_by,
+            "orphans_only": orphans_only,
+            "show_id": show_id,
+        },
+    )
+
+
+@never_cache
+@staff_member_required
+def show_detail(request, show_id):
+    """HTMX endpoint to show detail pane for selected show."""
+    show = get_object_or_404(Show, pk=show_id)
+    # Get the current photo_sort_by for preserving across interactions
+    photo_sort_by = request.GET.get("photo_sort_by", "created")
+
+    # Include both detail form AND trigger photo panel update
+    response = render(
+        request,
+        "_show_detail.html",
+        {"show": show, "photo_sort_by": photo_sort_by},
+    )
+    # Trigger photo panel update
+    response["HX-Trigger"] = "update-photos-panel"
+    return response
+
+
+@never_cache
+@staff_member_required
+def photo_detail(request, photo_id):
+    """HTMX endpoint to show detail pane for selected photo."""
+    photo = get_object_or_404(Photo, pk=photo_id)
+    return render(
+        request,
+        "_photo_detail.html",
+        {"photo": photo},
+    )
+
+
+@never_cache
+@staff_member_required
+def update_photos_for_show(request, show_id):
+    """HTMX endpoint to update photos pane when a show is selected."""
+    show = get_object_or_404(Show, pk=show_id)
+    photo_sort_by = request.GET.get("photo_sort_by", "created")
+
+    # Get all photos in this show
+    photos = show.images.all()
+
+    if photo_sort_by == "name":
+        photos = photos.order_by("title")
+    else:  # created
+        photos = photos.order_by("-created")
+
+    return render(
+        request,
+        "_photos_list.html",
+        {
+            "photos": photos,
+            "show_id": show_id,
+            "photo_sort_by": photo_sort_by,
+            "orphans_only": False,
+            "viewing_show_photos": True,  # Flag to indicate these are photos IN the show
+        },
+    )
+
+
+@require_POST
+@never_cache
+@staff_member_required
+def save_show_detail(request, show_id):
+    """POST handler to save show detail changes."""
+    show = get_object_or_404(Show, pk=show_id)
+    show.title = request.POST.get("title", "")
+    show.description = request.POST.get("description", "")
+    if request.POST.get("start_date"):
+        show.start_date = request.POST.get("start_date")
+    if request.POST.get("end_date"):
+        show.end_date = request.POST.get("end_date")
+    show.save()
+    return render(request, "_show_detail.html", {"show": show, "saved": True})
+
+
+@require_POST
+@never_cache
+@staff_member_required
+def save_photo_detail(request, photo_id):
+    """POST handler to save photo detail changes."""
+    photo = get_object_or_404(Photo, pk=photo_id)
+    photo.title = request.POST.get("title", "")
+    photo.description = request.POST.get("description", "")
+    photo.save()
+    return render(request, "_photo_detail.html", {"photo": photo, "saved": True})
+
+
+@never_cache
+@staff_member_required
+def add_photo_to_show(request, show_id, photo_id):
+    """Add a photo to a show immediately."""
+    show = get_object_or_404(Show, pk=show_id)
+    photo = get_object_or_404(Photo, pk=photo_id)
+    show.images.add(photo)
+
+    # Return updated photos list for this show
+    photo_sort_by = request.GET.get("photo_sort_by", "created")
+    photos = show.images.all()
+    if photo_sort_by == "name":
+        photos = photos.order_by("title")
+    else:
+        photos = photos.order_by("-created")
+
+    return render(
+        request,
+        "_photos_list.html",
+        {
+            "photos": photos,
+            "show_id": show_id,
+            "photo_sort_by": photo_sort_by,
+            "orphans_only": False,
+        },
+    )
+
+
+@never_cache
+@staff_member_required
+def remove_photo_from_show(request, show_id, photo_id):
+    """Remove a photo from a show immediately."""
+    show = get_object_or_404(Show, pk=show_id)
+    photo = get_object_or_404(Photo, pk=photo_id)
+    show.images.remove(photo)
+
+    # Return updated photos list for this show
+    photo_sort_by = request.GET.get("photo_sort_by", "created")
+    photos = show.images.all()
+    if photo_sort_by == "name":
+        photos = photos.order_by("title")
+    else:
+        photos = photos.order_by("-created")
+
+    return render(
+        request,
+        "_photos_list.html",
+        {
+            "photos": photos,
+            "show_id": show_id,
+            "photo_sort_by": photo_sort_by,
+            "orphans_only": False,
+            "viewing_show_photos": True,
+        },
+    )

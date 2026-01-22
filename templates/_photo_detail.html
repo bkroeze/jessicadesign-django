@@ -1,0 +1,114 @@
+{% if saved %}
+<div class="ui success message">
+  <i class="check circle icon"></i> Changes saved successfully!
+</div>
+{% else %}
+<div class="ui success message" style="display: none;" id="save-success-message">
+  <i class="check circle icon"></i> Changes saved successfully!
+</div>
+{% endif %}
+
+{% if photo.image %}
+  <div style="text-align: center; margin-bottom: 15px;">
+    <img src="{{ photo.image.url }}" alt="{{ photo.title }}" style="max-width: 100%; max-height: 300px; object-fit: contain;">
+  </div>
+{% endif %}
+
+{% if photo.description %}
+  <div class="ui message" style="border-left: 4px solid #21ba45;">
+    <i class="check circle icon"></i> This photo has a description
+  </div>
+{% else %}
+  <div class="ui warning message">
+    <i class="attention icon"></i> This photo is missing a description!
+  </div>
+{% endif %}
+
+<div class="ui segment">
+  <div class="ui list">
+    <div class="item">
+      <i class="calendar icon"></i>
+      <div class="content">
+        <div class="header">Created</div>
+        {{ photo.created|date:'Y-m-d H:i' }}
+      </div>
+    </div>
+    {% with photo_shows=photo.shows %}
+      {% if photo_shows %}
+        <div class="item">
+          <i class="film icon"></i>
+          <div class="content">
+            <div class="header">In Shows</div>
+            <div class="list">
+              {% for show in photo_shows %}
+                <div class="item">{{ show.title }}</div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      {% else %}
+        <div class="item">
+          <i class="attention icon"></i>
+          <div class="content">
+            <div class="header">No Shows</div>
+            This photo is not associated with any shows
+          </div>
+        </div>
+      {% endif %}
+    {% endwith %}
+  </div>
+</div>
+
+<form class="ui form" hx-post="/manage/photos/photo/{{ photo.id }}/update/" hx-target="#detail-pane" hx-swap="innerHTML" hx-on::after-request="if (event.detail.xhrStatus === 200) { showSaveSuccess(); } else { showSaveError(); }">
+  {% csrf_token %}
+  <div class="field">
+    <label>Title</label>
+    <input type="text" name="title" value="{{ photo.title }}" required>
+  </div>
+  <div class="field">
+    <label>Description</label>
+    <textarea name="description" rows="10" placeholder="Add a description...">{{ photo.description }}</textarea>
+  </div>
+  <div class="fields">
+    <button type="submit" class="ui primary button">
+      <i class="save icon"></i> Save
+    </button>
+    <button type="button" class="ui button" onclick="resetDetailPane()">
+      <i class="delete icon"></i> Close
+    </button>
+  </div>
+</form>
+
+<div class="ui error message" style="display: none;" id="save-error-message">
+  <i class="exclamation triangle icon"></i> Failed to save changes. Please try again.
+</div>
+
+<script>
+function showSaveSuccess() {
+  document.getElementById('save-success-message').style.display = 'block';
+  setTimeout(function() {
+    document.getElementById('save-success-message').style.display = 'none';
+  }, 3000);
+}
+
+function showSaveError() {
+  document.getElementById('save-error-message').style.display = 'block';
+  setTimeout(function() {
+    document.getElementById('save-error-message').style.display = 'none';
+  }, 3000);
+}
+
+function resetDetailPane() {
+  document.getElementById('detail-pane').innerHTML = `
+    <div class="ui info message">
+      <div class="header">Welcome to Photo Management</div>
+      <p>Click on a show or photo to view and edit details here.</p>
+      <ul>
+        <li>Click a show to see its photos and add/remove photos</li>
+        <li>Click a photo to edit its details</li>
+        <li>Use the filters on the right to find photos</li>
+      </ul>
+    </div>
+  `;
+}
+</script>

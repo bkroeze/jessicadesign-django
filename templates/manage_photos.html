@@ -1,0 +1,81 @@
+{% extends "item_base.html" %}
+
+{% block title %}Manage Photos{% endblock %}
+
+{% block item_content %}
+<h2>Photo Management</h2>
+
+<div class="ui stackable three column grid">
+  <!-- Column 1: Shows -->
+  <div class="column">
+    <div class="ui segment">
+      <div class="ui dividing header">
+        Shows
+        <div class="ui compact menu" style="margin-left: 10px; float: right;">
+          <div class="ui simple dropdown item" style="padding: 5px;">
+            <i class="sort icon"></i> Sort
+            <i class="dropdown icon"></i>
+            <div class="menu">
+              <a class="item" href="#" hx-get="/manage/photos/shows/?sort_by=name" hx-target="#shows-column" hx-swap="innerHTML">Name</a>
+              <a class="item" href="#" hx-get="/manage/photos/shows/?sort_by=start_date" hx-target="#shows-column" hx-swap="innerHTML">Start Date</a>
+              <a class="item" href="#" hx-get="/manage/photos/shows/?sort_by=description_length" hx-target="#shows-column" hx-swap="innerHTML">Description Length</a>
+            </div>
+          </div>
+        </div>
+        <div style="clear: both;"></div>
+      </div>
+      <div id="shows-column" hx-get="/manage/photos/shows/?sort_by={{ sort_by }}" hx-trigger="load" hx-target="#shows-column" hx-swap="innerHTML">
+        Loading shows...
+      </div>
+    </div>
+  </div>
+
+  <!-- Column 2: Detail Pane -->
+  <div class="column">
+    <div class="ui segment">
+      <div class="ui dividing header">Details</div>
+      <div id="detail-pane">
+        <div class="ui info message">
+          <div class="header">Welcome to Photo Management</div>
+          <p>Click on a show or photo to view and edit details here.</p>
+          <ul>
+            <li>Click a show to see its photos and add/remove photos</li>
+            <li>Click a photo to edit its details</li>
+            <li>Use the filters on the right to find photos</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Column 3: Photos -->
+  <div class="column">
+    <div class="ui segment">
+      <div class="ui dividing header">
+        Photos
+        <div class="ui compact menu" style="margin-left: 10px; float: right;">
+          <div class="ui simple dropdown item" style="padding: 5px;">
+            <i class="sort icon"></i> Sort
+            <i class="dropdown icon"></i>
+            <div class="menu">
+              <a class="item" href="#" hx-get="/manage/photos/photos/?photo_sort_by=name&orphans_only=false" hx-target="#photos-column" hx-swap="innerHTML">Name</a>
+              <a class="item" href="#" hx-get="/manage/photos/photos/?photo_sort_by=created&orphans_only=false" hx-target="#photos-column" hx-swap="innerHTML">Created Date</a>
+            </div>
+          </div>
+        </div>
+        <button class="ui button" id="orphans-toggle" style="margin-left: 10px; padding: 5px;" hx-get="/manage/photos/photos/?photo_sort_by={{ photo_sort_by }}&orphans_only=true" hx-target="#photos-column" hx-swap="innerHTML">
+          <i class="filter icon"></i> Orphans
+        </button>
+        <button class="ui button" id="all-photos-toggle" style="margin-left: 10px; padding: 5px;" hx-get="/manage/photos/photos/?photo_sort_by={{ photo_sort_by }}&orphans_only=false" hx-target="#photos-column" hx-swap="innerHTML">
+          <i class="list icon"></i> All
+        </button>
+        <div style="clear: both;"></div>
+      </div>
+      <div id="photos-column" hx-get="/manage/photos/photos/?photo_sort_by={{ photo_sort_by }}&orphans_only={{ orphans_only|lower }}" hx-trigger="load" hx-target="#photos-column" hx-swap="innerHTML">
+        Loading photos...
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

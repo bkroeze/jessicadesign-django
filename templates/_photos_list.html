@@ -1,0 +1,80 @@
+<div class="ui vertical fluid menu" style="max-height: 600px; overflow-y: auto;">
+  {% for photo in photos %}
+    <div class="item photo-item" style="display: flex; align-items: center; justify-content: space-between;">
+      <div style="display: flex; align-items: center; flex: 1; min-width: 0;">
+        {% if photo.image %}
+          <img src="{{ photo.image.url|default:'' }}" alt="{{ photo.title }}" style="width: 40px; height: 40px; object-fit: cover; margin-right: 10px;" loading="lazy">
+        {% else %}
+          <div style="width: 40px; height: 40px; background: #eee; margin-right: 10px; display: flex; align-items: center; justify-content: center;">
+            <i class="image icon"></i>
+          </div>
+        {% endif %}
+        <div style="flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+          {% if not photo.description %}
+            <span style="color: #933; font-weight: bold;">
+              <i class="attention icon"></i> {{ photo.title|default:"Untitled" }}
+            </span>
+          {% else %}
+            {{ photo.title|default:"Untitled" }}
+          {% endif %}
+        </div>
+      </div>
+      {% if show_id %}
+        <div style="display: flex; gap: 5px;">
+          {% if viewing_show_photos %}
+            {# Photos in the show - only show remove button #}
+            <form
+              hx-post="/manage/photos/show/{{ show_id }}/remove/{{ photo.id }}/?photo_sort_by={{ photo_sort_by }}" 
+              hx-target="#photos-column" 
+              hx-swap="innerHTML"
+            >
+              {% csrf_token %}
+              <button 
+                class="ui tiny basic icon button" 
+                type="submit"
+              >
+                <i class="remove icon" title="Remove from show"></i>
+              </button>
+            </form>
+          {% else %}
+            {# All photos - show both buttons #}
+            <form
+              hx-post="/manage/photos/show/{{ show_id }}/add/{{ photo.id }}/?photo_sort_by={{ photo_sort_by }}" 
+              hx-target="#photos-column" 
+              hx-swap="innerHTML"
+            >
+              <button 
+                class="ui tiny basic icon button" 
+                type="submit"
+              >
+                <i class="add icon" title="Add to show"></i>
+              </button>
+            </form>
+
+            <form
+              hx-post="/manage/photos/show/{{ show_id }}/remove/{{ photo.id }}/?photo_sort_by={{ photo_sort_by }}" 
+              hx-target="#photos-column" 
+              hx-swap="innerHTML"
+            >
+              {% csrf_token %}
+              <button
+                class="ui tiny basic icon button"
+                type="submit"
+              >
+                <i class="remove icon" title="Remove from show"></i>
+              </button>
+            </form>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  {% empty %}
+    <div class="item">No photos found.</div>
+  {% endfor %}
+</div>
+
+<style>
+.photo-item {
+  padding: 8px !important;
+}
+</style>
