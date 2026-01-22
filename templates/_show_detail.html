@@ -40,7 +40,7 @@
     <button type="submit" class="ui primary button">
       <i class="save icon"></i> Save
     </button>
-    <button type="button" class="ui button" onclick="resetDetailPane(); resetPhotosPanel();">
+    <button type="button" class="ui button" onclick="resetDetailPane(); clearCurrentShow();">
       <i class="delete icon"></i> Close
     </button>
   </div>
@@ -51,7 +51,7 @@
 </div>
 
 <div style="margin-top: 15px;" class="ui form">
-  <button class="ui button" hx-get="/manage/photos/show/{{ show.id }}/photos/?photo_sort_by={{ photo_sort_by }}" hx-target="#photos-column" hx-swap="innerHTML">
+  <button class="ui button" hx-get="/manage/photos/show/{{ show.id }}/photos/?photo_sort_by={{ photo_sort_by }}" hx-target="#photos-column" hx-swap="innerHTML" hx-on::after-request="inShowPhotosMode = false; updateAllButton();">
     <i class="images icon"></i> Show all photos
   </button>
 </div>

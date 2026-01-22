@@ -5,6 +5,10 @@
 {% block item_content %}
 <h2>Photo Management</h2>
 
+<!-- Hidden state tracking -->
+<input type="hidden" id="current-show-id" value="">
+<input type="hidden" id="show-photos-mode" value="false">
+
 <div class="ui stackable three column grid">
   <!-- Column 1: Shows -->
   <div class="column">
@@ -63,19 +67,97 @@
             </div>
           </div>
         </div>
-        <button class="ui button" id="orphans-toggle" style="margin-left: 10px; padding: 5px;" hx-get="/manage/photos/photos/?photo_sort_by={{ photo_sort_by }}&orphans_only=true" hx-target="#photos-column" hx-swap="innerHTML">
+        <button class="ui button" id="orphans-toggle" style="margin-left: 10px; padding: 5px;" hx-get="/manage/photos/photos/?photo_sort_by=created&orphans_only=true" hx-target="#photos-column" hx-swap="innerHTML">
           <i class="filter icon"></i> Orphans
         </button>
-        <button class="ui button" id="all-photos-toggle" style="margin-left: 10px; padding: 5px;" hx-get="/manage/photos/photos/?photo_sort_by={{ photo_sort_by }}&orphans_only=false" hx-target="#photos-column" hx-swap="innerHTML">
+        <button class="ui button" id="all-photos-toggle" style="margin-left: 10px; padding: 5px;" onclick="toggleShowPhotosMode()">
           <i class="list icon"></i> All
         </button>
         <div style="clear: both;"></div>
       </div>
-      <div id="photos-column" hx-get="/manage/photos/photos/?photo_sort_by={{ photo_sort_by }}&orphans_only={{ orphans_only|lower }}" hx-trigger="load" hx-target="#photos-column" hx-swap="innerHTML">
+      <div id="photos-column" hx-get="/manage/photos/photos/?photo_sort_by=created&orphans_only={{ orphans_only|lower }}" hx-trigger="load" hx-target="#photos-column" hx-swap="innerHTML">
         Loading photos...
       </div>
     </div>
   </div>
 </div>
 
+<script>
+// Track current state
+let currentShowId = null;
+let inShowPhotosMode = false;
+
+function setCurrentShow(showId) {
+  currentShowId = showId;
+  document.getElementById('current-show-id').value = showId;
+  inShowPhotosMode = true;
+  document.getElementById('show-photos-mode').value = 'true';
+  updateAllButton();
+}
+
+function clearCurrentShow() {
+  currentShowId = null;
+  document.getElementById('current-show-id').value = '';
+  inShowPhotosMode = false;
+  document.getElementById('show-photos-mode').value = 'false';
+  updateAllButton();
+}
+
+function toggleShowPhotosMode() {
+  if (currentShowId) {
+    if (inShowPhotosMode) {
+      // Currently showing just the show photos with show_id param - switch back to all photos
+      inShowPhotosMode = false;
+      document.getElementById('show-photos-mode').value = 'false';
+      updateAllButton();
+      console.log(`Toggling to all photos for show ID: ${currentShowId}`);
+      htmx.ajax('GET', `/manage/photos/photos/?photo_sort_by=created&orphans_only=false&show_id=${currentShowId}`, {target: '#photos-column', swap: 'innerHTML'});
+    } else {
+      // Currently showing all photos - switch to all photos
+      inShowPhotosMode = true;
+      document.getElementById('show-photos-mode').value = 'true';
+      updateAllButton();
+      console.log(`Toggling to show photos for show ID: ${currentShowId}`);
+      htmx.ajax('GET', `/manage/photos/show/${currentShowId}/photos/?photo_sort_by=created`, {target: '#photos-column', swap: 'innerHTML'});
+    }
+  } else {
+    // No show selected, just load all photos
+    htmx.ajax('GET', '/manage/photos/photos/?photo_sort_by=created&orphans_only=false', {target: '#photos-column', swap: 'innerHTML'});
+  }
+}
+
+function updateAllButton() {
+  const allButton = document.getElementById('all-photos-toggle');
+  const orphansButton = document.getElementById('orphans-toggle');
+
+  if (inShowPhotosMode && currentShowId) {
+    // Showing show specific photos, "all" button inactive not highlighted
+    allButton.classList.remove('active', 'primary');
+    orphansButton.classList.remove('active', 'primary');
+  } else {
+    // All photos mode, or no show selected - "All" button not active
+    allButton.classList.add('active', 'primary');
+    orphansButton.classList.remove('active', 'primary');
+  }
+  console.log(`Update All Button: inShowPhotosMode=${inShowPhotosMode}, currentShowId=${currentShowId}`);
+}
+
+// Listen for HTMX events to detect when a show is selected
+document.body.addEventListener('htmx:beforeSwap', function(evt) {
+  if (evt.target.id === 'detail-pane' && evt.detail.xhr.getResponseHeader('HX-Trigger') === 'update-photos-panel') {
+    // Extract show_id from the response pattern
+    const match = evt.detail.xhr.responseText.match(/show_id["\s:=>]([^,}]+)/);
+    if (match) {
+      setCurrentShow(match[1].replace(/[^0-9]/g, ''));
+    }
+  }
+});
+
+// Listen for when show detail is closed
+document.body.addEventListener('htmx:oobBeforeSwap', function(evt) {
+  if (evt.target.id === 'detail-pane' && evt.detail.target.innerHTML.includes('Welcome to Photo Management')) {
+    clearCurrentShow();
+  }
+});
+</script>
 {% endblock %}

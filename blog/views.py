@@ -1028,6 +1028,7 @@ def load_photos(request):
 
     # Get photos queryset without prefetch_related for 'shows'
     photos = Photo.objects.all()
+    show_photo_ids = []
 
     if orphans_only:
         # Filter to photos with no associated shows
@@ -1037,6 +1038,10 @@ def load_photos(request):
                 "images", flat=True
             )
         )
+
+    if show_id:
+        show = get_object_or_404(Show, pk=show_id)
+        show_photo_ids = list(show.images.values_list("id", flat=True))
 
     if photo_sort_by == "name":
         photos = photos.order_by("title")
@@ -1051,6 +1056,7 @@ def load_photos(request):
             "photo_sort_by": photo_sort_by,
             "orphans_only": orphans_only,
             "show_id": show_id,
+            "show_photo_ids": show_photo_ids,
         },
     )
 
@@ -1110,6 +1116,7 @@ def update_photos_for_show(request, show_id):
             "photo_sort_by": photo_sort_by,
             "orphans_only": False,
             "viewing_show_photos": True,  # Flag to indicate these are photos IN the show
+            "show_photo_ids": list(show.images.values_list("id", flat=True)),
         },
     )
 

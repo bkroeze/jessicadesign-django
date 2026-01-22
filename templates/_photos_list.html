@@ -21,50 +21,37 @@
       </div>
       {% if show_id %}
         <div style="display: flex; gap: 5px;">
-          {% if viewing_show_photos %}
-            {# Photos in the show - only show remove button #}
-            <form
-              hx-post="/manage/photos/show/{{ show_id }}/remove/{{ photo.id }}/?photo_sort_by={{ photo_sort_by }}" 
-              hx-target="#photos-column" 
-              hx-swap="innerHTML"
-            >
-              {% csrf_token %}
-              <button 
-                class="ui tiny basic icon button" 
-                type="submit"
+            {% if photo.id in show_photo_ids %}
+              {# Photo is in the show - show remove button #}
+              <form
+                hx-post="/manage/photos/show/{{ show_id }}/remove/{{ photo.id }}/?photo_sort_by={{ photo_sort_by }}" 
+                hx-target="#photos-column" 
+                hx-swap="innerHTML"
               >
-                <i class="remove icon" title="Remove from show"></i>
-              </button>
-            </form>
-          {% else %}
-            {# All photos - show both buttons #}
-            <form
-              hx-post="/manage/photos/show/{{ show_id }}/add/{{ photo.id }}/?photo_sort_by={{ photo_sort_by }}" 
-              hx-target="#photos-column" 
-              hx-swap="innerHTML"
-            >
-              <button 
-                class="ui tiny basic icon button" 
-                type="submit"
+                {% csrf_token %}
+                <button 
+                  class="ui tiny basic icon button" 
+                  type="submit"
+                >
+                  <i class="remove icon" title="Remove from show"></i>
+                </button>
+              </form>
+            {% else %}
+              {# Photo is not in the show - show add button #}
+              <form
+                hx-post="/manage/photos/show/{{ show_id }}/add/{{ photo.id }}/?photo_sort_by={{ photo_sort_by }}" 
+                hx-target="#photos-column" 
+                hx-swap="innerHTML"
               >
-                <i class="add icon" title="Add to show"></i>
-              </button>
-            </form>
-
-            <form
-              hx-post="/manage/photos/show/{{ show_id }}/remove/{{ photo.id }}/?photo_sort_by={{ photo_sort_by }}" 
-              hx-target="#photos-column" 
-              hx-swap="innerHTML"
-            >
-              {% csrf_token %}
-              <button
-                class="ui tiny basic icon button"
-                type="submit"
-              >
-                <i class="remove icon" title="Remove from show"></i>
-              </button>
-            </form>
-          {% endif %}
+                {% csrf_token %}
+                <button 
+                  class="ui tiny basic icon button" 
+                  type="submit"
+                >
+                  <i class="add icon" title="Add to show"></i>
+                </button>
+              </form>
+            {% endif %}
         </div>
       {% endif %}
     </div>
