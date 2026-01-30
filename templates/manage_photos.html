@@ -68,7 +68,7 @@
             </div>
           </div>
         </div>
-        <button class="ui button" id="orphans-toggle" style="margin-left: 10px; padding: 5px;" hx-get="/manage/photos/photos/?photo_sort_by=created&orphans_only=true" hx-target="#photos-column" hx-swap="innerHTML">
+        <button class="ui button" id="orphans-toggle" style="margin-left: 10px; padding: 5px;" onclick="loadOrphans()">
           <i class="filter icon"></i> Orphans
         </button>
         <button class="ui button" id="all-photos-toggle" style="margin-left: 10px; padding: 5px;" onclick="toggleShowPhotosMode()">
@@ -126,6 +126,15 @@ function toggleShowPhotosMode() {
     // No show selected, just load all photos
     htmx.ajax('GET', '/manage/photos/photos/?photo_sort_by=created&orphans_only=false', {target: '#photos-column', swap: 'innerHTML'});
   }
+}
+
+function loadOrphans() {
+  const photoSortBy = 'created';
+  let url = `/manage/photos/photos/?photo_sort_by=${photoSortBy}&orphans_only=true`;
+  if (currentShowId) {
+    url += `&show_id=${currentShowId}`;
+  }
+  htmx.ajax('GET', url, {target: '#photos-column', swap: 'innerHTML'});
 }
 
 function updateAllButton() {
